@@ -6,7 +6,8 @@ NavigationBar::NavigationBar(QWidget *parent) : QWidget(parent)
     backgroundColor = "#F0F0F0"; //f0f0f0
     selectedColor = "#4EA0EA"; //4ea0ea
     rowHeight = 42;
-    currentIndex = 0;
+    currentIndex = 0;  // 初始化最开始的位置
+    lastIndex = currentIndex;
 
     /**设置字体**/
     itemFont.setFamily("微软雅黑");
@@ -65,10 +66,9 @@ void NavigationBar::paintEvent(QPaintEvent *)
     painter.setPen(Qt::NoPen);
     painter.setBrush(QColor(backgroundColor));
     painter.drawRect(QRect(0, 0, width(), height()));
-    //painter.drawRect(rect());  //使用当前的画笔和画刷绘制矩形
 
 
-    // 画每个小格子
+    /********************************* 画每个小格子 *****************************/
     int count = 0;
     int logoCount = 0;
     for (const QString &str : listItems) {
@@ -76,15 +76,10 @@ void NavigationBar::paintEvent(QPaintEvent *)
             ++count;
             continue;
         }
-        //        QPainterPath itemPath;
-        //        itemPath.addRect(QRect(0, count * rowHeight, width(), rowHeight));
-        //        painter.fillPath(itemPath, QColor(backgroundColor));
-        //        painter.setFont(itemFont);
         painter.setRenderHint(QPainter::Antialiasing, true);
         if (count==currentIndex) {
             QPainterPath itemPath;
             itemPath.addRoundedRect(12, count * rowHeight+24, 155, 33, 7, 7);
-//            itemPath.addRect(QRect(0, count * rowHeight+20, width(), rowHeight));
             painter.fillPath(itemPath, QColor(selectedColor));
             painter.setFont(itemFont);
         }
@@ -124,8 +119,26 @@ void NavigationBar::mousePressEvent(QMouseEvent *e)
     }
     /************************改变节点标记**********************/
     /*改变isUnfold*/
+    if (lastIndex==currentIndex) { // 只有当（大于等于）第二次选中时才改变展开状态
+        isUnfold[currentItem] = !isUnfold[currentItem];
+    }
+    /*刷新listItems*/
+    listItems.clear();
+    for (int i=0; i<fatherItems.size(); i++) {
+        if (isUnfold[fatherItems[i]]==true) {
+            listItems << fatherItems[i];
+            listItems << childrenItems[fatherItems[i]];
+            listItems << "empty";
+        }
+        else {
+            listItems << fatherItems[i];
+            listItems << "empty";
+        }
+    }
 
 
+    qDebug() << currentItem << "的父节点状态：" << isUnfold[currentItem];
+    lastIndex = currentIndex;
     update();
 }
 

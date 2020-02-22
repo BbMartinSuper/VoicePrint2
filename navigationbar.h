@@ -10,6 +10,7 @@
 #include <QRect>
 #include <QFontDatabase>
 #include <QMap>
+#include <QDebug>
 
 
 
@@ -40,7 +41,7 @@ private:
     QFont logoIconFont;
 
     /*关于节点标记*/
-    QList<QString> listItems;   // 当前选中的位置（数字）
+    QList<QString> listItems;   // 要画的列表
     QList<QString> fatherItems;  // 父节点合集
     QMap<QString, bool> isUnfold;  // 父节点是否展开
     QMap<QString, QList<QString>> childrenItems; // 记录每个父节点拥有哪些子节点
@@ -48,6 +49,7 @@ private:
 
     QString currentItem;  // 当前选中的标签（文字）
     int currentIndex;  // 当前选中的标签（数字）
+    int lastIndex;
 
 signals:
     void currentItemChanged(QString &item);
