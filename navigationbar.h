@@ -36,7 +36,7 @@ private:
     /*关于字体设置*/
     int logoFontId;
     QFont itemFont;
-    QList<QChar> logoList;
+    QMap<QString, QChar> logoList;
     QString logoFontName;
     QFont logoIconFont;
 

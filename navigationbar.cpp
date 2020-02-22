@@ -16,7 +16,13 @@ NavigationBar::NavigationBar(QWidget *parent) : QWidget(parent)
     logoFontName = QFontDatabase::applicationFontFamilies(logoFontId).at(0);
     logoIconFont = QFont(logoFontName);
     logoIconFont.setPointSize(11);
-    logoList = {0xe908, 0xe901, 0xe90a, 0xe906, 0xe908, 0xe908};
+    // logoList = {0xe908, 0xe901, 0xe90a, 0xe906, 0xe908, 0xe908};
+    logoList["风机叶片"] = 0xe908;
+    logoList["变桨系统"] = 0xe901;
+    logoList["偏航系统"] = 0xe90a;
+    logoList["主齿轮箱"] = 0xe906;
+    logoList["未知分类"] = 0xe908;
+    logoList["未知分类"] = 0xe908;
 
 }
 
@@ -70,33 +76,47 @@ void NavigationBar::paintEvent(QPaintEvent *)
 
     /********************************* 画每个小格子 *****************************/
     int count = 0;
-    int logoCount = 0;
+    painter.setRenderHint(QPainter::Antialiasing, true);
     for (const QString &str : listItems) {
+        /*空的就跳过*/
         if (str=="empty") {
             ++count;
             continue;
         }
-        painter.setRenderHint(QPainter::Antialiasing, true);
+        /*绘制选中时的蓝色圆角矩形*/
         if (count==currentIndex) {
             QPainterPath itemPath;
             itemPath.addRoundedRect(12, count * rowHeight+24, 155, 33, 7, 7);
             painter.fillPath(itemPath, QColor(selectedColor));
             painter.setFont(itemFont);
         }
+        /*绘制父节点的文字*/
         if (fatherItems.contains(str)) {
-            if (count==currentIndex) painter.setPen("#FFFFFF");
+            if (count==currentIndex) painter.setPen("#FFFFFF");  // 选中时，字体颜色设置为白色
             else painter.setPen("#9F9F9F");
             painter.setFont(itemFont);
             painter.drawText(QRect(30, count * rowHeight+20, width()-30, rowHeight), Qt::AlignVCenter | Qt::AlignLeft, str);
+            /*绘制父节点是否展开时的加减号提示*/
+            painter.setFont(QFont("黑体", 13));
+            if (isUnfold[str]==true) {
+                painter.drawText(QRect(30, count * rowHeight+20, width()-30*2, rowHeight), Qt::AlignVCenter | Qt::AlignRight, "-");
+            } else {
+
+                painter.drawText(QRect(30, count * rowHeight+20, width()-30*2, rowHeight), Qt::AlignVCenter | Qt::AlignRight, "+");
+            }
+
         }
+        /*绘制子节点的文字*/
         else {
-            if (count==currentIndex) painter.setPen("#FFFFFF");
+            if (count==currentIndex) painter.setPen("#FFFFFF");  // 选中时，字体颜色设置为白色
             else painter.setPen("#1A1718");
             painter.setFont(QFont("微软雅黑", 11));
             painter.drawText(QRect(20, count * rowHeight+20, width()-20, rowHeight), Qt::AlignVCenter | Qt::AlignHCenter, str);
             painter.setFont(logoIconFont);
-            painter.drawText(QRect(30, count * rowHeight+20, width()-30, rowHeight), Qt::AlignVCenter | Qt::AlignLeft, QChar(logoList[logoCount++]));
+            // 子节点图标
+            painter.drawText(QRect(30, count * rowHeight+20, width()-30, rowHeight), Qt::AlignVCenter | Qt::AlignLeft, QChar(logoList[str]));
         }
+
         ++count;
     }
 

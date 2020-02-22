@@ -103,7 +103,7 @@ MainWindow::MainWindow(QWidget *parent) :
     homeWT->setSizePolicy(QSizePolicy::Expanding,QSizePolicy::Expanding);
     ui->centerLayout->addWidget(homeWT, 6, Qt::AlignLeft);
     connect(nav, &NavigationBar::currentItemChanged, this, [=](QString &item){
-        qDebug() << item;
+//        qDebug() << item;
         if (item=="风电机组") {
             homeWT->show();
         }
