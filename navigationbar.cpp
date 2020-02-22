@@ -21,12 +21,38 @@ NavigationBar::NavigationBar(QWidget *parent) : QWidget(parent)
 
 void NavigationBar::addItem(const QList<QString> &titleList)
 {
+    /*初始化父节点集合*/
     fatherItems << titleList[0];
-    for (int i=0; i<titleList.size(); i++)
-    {
-        listItems << titleList[i];
+
+    /*初始化childrenItems记录每个父节点拥有的子节点名字*/
+    if (titleList.size()<=1){
+        childrenItems.insert(titleList[0], {"NULL"});
     }
-    listItems << "empty";
+    else {
+        QList<QString> childrenList = titleList;
+        childrenList.removeAt(0);
+        childrenItems.insert(titleList[0], childrenList);
+    }
+
+    /*默认只展开第一个(初始化isUnfold)*/
+    if (init==0) {
+        isUnfold.insert(titleList[0], true);
+        init++;
+        // 初始化最终要画的列表
+        for (int i=0; i<titleList.size(); i++)
+        {
+            listItems << titleList[i];
+        }
+        listItems << "empty";
+    }
+    else {
+        isUnfold.insert(titleList[0], false);
+        init++;
+        // 初始化最终要画的列表
+        listItems << titleList[0];
+        listItems << "empty";
+    }
+
 
 }
 
@@ -90,13 +116,17 @@ void NavigationBar::mouseMoveEvent(QMouseEvent *e)
 
 void NavigationBar::mousePressEvent(QMouseEvent *e)
 {
+    /*鼠标捕捉当前节点位置和名字*/
     if (e->y() / rowHeight < listItems.count()) {
         currentIndex = (e->y() - 20) / rowHeight ;
         currentItem = listItems[currentIndex];
-        emit currentIndexChanged(currentIndex);
         emit currentItemChanged(currentItem);
-        update();
     }
+    /************************改变节点标记**********************/
+    /*改变isUnfold*/
+
+
+    update();
 }
 
 void NavigationBar::mouseReleaseEvent(QMouseEvent *e)

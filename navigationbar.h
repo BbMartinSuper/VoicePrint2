@@ -42,13 +42,14 @@ private:
     /*关于节点标记*/
     QList<QString> listItems;   // 当前选中的位置（数字）
     QList<QString> fatherItems;  // 父节点合集
-    QMap<QString, bool> isUnfold;
+    QMap<QString, bool> isUnfold;  // 父节点是否展开
+    QMap<QString, QList<QString>> childrenItems; // 记录每个父节点拥有哪些子节点
+    int init=0;
 
     QString currentItem;  // 当前选中的标签（文字）
     int currentIndex;  // 当前选中的标签（数字）
 
 signals:
-    void currentIndexChanged(int &index);
     void currentItemChanged(QString &item);
 
 public slots:
