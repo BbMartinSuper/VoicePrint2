@@ -2,7 +2,7 @@
 #define MAINWINDOW_H
 
 #include <QMainWindow>
-#include <QVBoxLayout>>
+#include <QVBoxLayout>
 #include <QWidget>
 #include <QPaintEvent>
 #include <QPainter>
@@ -12,6 +12,7 @@
 #include <QRect>
 #include <QFontDatabase>
 #include "navigationbar.h"
+#include "pageone.h"
 
 
 namespace Ui {
@@ -29,6 +30,7 @@ public:
 private:
     Ui::MainWindow *ui;
     int logoFontId;
+    PageOne *homeWT;
 };
 
 #endif // MAINWINDOW_H

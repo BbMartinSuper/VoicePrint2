@@ -10,7 +10,7 @@ MainWindow::MainWindow(QWidget *parent) :
 //    QVBoxLayout* mainLayout = new QVBoxLayout;
 //    mainLayout->addWidget(this);
 //    setLayout(mainLayout);
-    ui->center->setStyleSheet("background-color: white;");
+    ui->center->setStyleSheet("#center{background-color: white;}");
 
 
 
@@ -95,9 +95,26 @@ MainWindow::MainWindow(QWidget *parent) :
     nav->addItem({"轴承", "未知分类"});
     nav->addItem({"金刚石顶锤", "未知分类"});
     ui->centerLayout->setAlignment(Qt::AlignLeft);
-    ui->centerLayout->addWidget(nav);
+    ui->centerLayout->addWidget(nav, 0, Qt::AlignLeft);
 
+
+    /*导航栏切换功能实现*/
+    homeWT = new PageOne;
+    homeWT->setSizePolicy(QSizePolicy::Expanding,QSizePolicy::Expanding);
+    ui->centerLayout->addWidget(homeWT, 6, Qt::AlignLeft);
+    connect(nav, &NavigationBar::currentItemChanged, this, [=](QString &item){
+        qDebug() << item;
+        if (item=="风电机组") {
+            homeWT->show();
+        }
+        else {
+            homeWT->hide();
+        }
+
+    });
+    ui->centerLayout->setAlignment(Qt::AlignLeft);
 }
+
 
 MainWindow::~MainWindow()
 {

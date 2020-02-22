@@ -27,11 +27,15 @@ CONFIG += c++11
 SOURCES += \
         main.cpp \
         mainwindow.cpp \
-        navigationbar.cpp
+        navigationbar.cpp \
+        pageone.cpp \
+        samplecount.cpp
 
 HEADERS += \
         mainwindow.h \
-        navigationbar.h
+        navigationbar.h \
+        pageone.h \
+        samplecount.h
 
 FORMS += \
         mainwindow.ui
