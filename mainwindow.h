@@ -1,0 +1,33 @@
+#ifndef MAINWINDOW_H
+#define MAINWINDOW_H
+
+#include <QMainWindow>
+#include <QVBoxLayout>>
+#include <QWidget>
+#include <QPaintEvent>
+#include <QPainter>
+#include <QFont>
+#include <QString>
+#include <QPainterPath>
+#include <QRect>
+#include <QFontDatabase>
+
+
+namespace Ui {
+class MainWindow;
+}
+
+class MainWindow : public QMainWindow
+{
+    Q_OBJECT
+
+public:
+    explicit MainWindow(QWidget *parent = nullptr);
+    ~MainWindow();
+
+private:
+    Ui::MainWindow *ui;
+    int logoFontId;
+};
+
+#endif // MAINWINDOW_H

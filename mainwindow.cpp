@@ -1,0 +1,94 @@
+#include "mainwindow.h"
+#include "ui_mainwindow.h"
+
+MainWindow::MainWindow(QWidget *parent) :
+    QMainWindow(parent),
+    ui(new Ui::MainWindow)
+{
+    ui->setupUi(this);
+
+    QVBoxLayout* mainLayout = new QVBoxLayout;
+    mainLayout->addWidget(this);
+    setLayout(mainLayout);
+
+
+    /*------------------------标题栏titleBar----------------------*/
+
+
+    ui->titleBarLayout->setAlignment(Qt::AlignVCenter|Qt::AlignLeft);
+    /**设置标题栏颜色**/
+    ui->titleBar->setStyleSheet("#titleBar{background-color: #4ea0ea}");  //4ea0ea
+
+    /**设置字体**/
+    logoFontId = QFontDatabase::addApplicationFont("../VoicePrint/image/font/fonts/icomoon.ttf");
+    QFont logoFont = QFont(QFontDatabase::applicationFontFamilies(logoFontId).at(0));
+    logoFont.setPointSize(15);
+
+    /**设置标题LOGO**/
+    ui->titleLogo->setText(QChar(0xe904));
+    ui->titleLogo->setFont(logoFont);
+    ui->titleLogo->setFixedSize(30,30);
+    ui->titleLogo->setStyleSheet("color: white");
+
+    /**设置标题字体**/
+    ui->titleText->setStyleSheet("color: white");
+
+    /**设置按钮**/
+    ui->minimize->setText(QChar(0xe902));
+    ui->minimize->setFont(logoFont);
+    ui->minimize->setFixedSize(30, 30);
+    ui->minimize->setStyleSheet("QPushButton{"
+                                "font: 18px;"
+                                "border-style: none;"
+                                "color: white;"
+                                "}"
+                                "QPushButton:hover{"
+                                "color: #011324;"
+                                "}");
+
+    ui->maximize->setFixedSize(30, 30);
+    ui->maximize->setText(QChar(0xe903));
+    ui->maximize->setFont(logoFont);
+    ui->maximize->setStyleSheet("QPushButton{"
+                                "font: 18px;"
+                                "border-style: none;"
+                                "color: white;"
+                                "}"
+                                "QPushButton:hover{"
+                                "color: #011324;"
+                                "}");
+
+    ui->close->setFixedSize(30, 30);
+    ui->close->setText(QChar(0xe907));
+    ui->close->setFont(logoFont);
+    ui->close->setStyleSheet("QPushButton{"
+                             "font: 18px;"
+                             "border-style: none;"
+                             "color: white;"
+                             "}"
+                             "QPushButton:hover{"
+                             "background-color: #eb4f4f;"
+                             "}");
+
+
+    /*------------------------底栏bottomBar----------------------*/
+
+    ui->bottomBarLayout->setAlignment(Qt::AlignVCenter|Qt::AlignLeft);
+    /**设置底栏颜色**/
+    ui->bottomBar->setStyleSheet("#bottomBar{background-color: #4ea0ea}");
+
+    /**设置底框LOGO**/
+    QPixmap labLogo = QPixmap("../VoicePrint/image/icon/lab.png");
+    ui->labLogo->setPixmap(labLogo);
+    ui->labLogo->setFixedSize(40,40);
+    ui->labLogo->setScaledContents(true);
+
+    /**设置字体颜色**/
+    ui->labText->setStyleSheet("color: white");
+
+}
+
+MainWindow::~MainWindow()
+{
+    delete ui;
+}
