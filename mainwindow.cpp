@@ -7,13 +7,15 @@ MainWindow::MainWindow(QWidget *parent) :
 {
     ui->setupUi(this);
 
-    QVBoxLayout* mainLayout = new QVBoxLayout;
-    mainLayout->addWidget(this);
-    setLayout(mainLayout);
+//    QVBoxLayout* mainLayout = new QVBoxLayout;
+//    mainLayout->addWidget(this);
+//    setLayout(mainLayout);
+    ui->center->setStyleSheet("background-color: white;");
+
+
 
 
     /*------------------------标题栏titleBar----------------------*/
-
 
     ui->titleBarLayout->setAlignment(Qt::AlignVCenter|Qt::AlignLeft);
     /**设置标题栏颜色**/
@@ -85,6 +87,15 @@ MainWindow::MainWindow(QWidget *parent) :
 
     /**设置字体颜色**/
     ui->labText->setStyleSheet("color: white");
+
+
+    /*---------------------------导航栏nav-----------------------*/
+    NavigationBar *nav = new NavigationBar;
+    nav->addItem({"风电机组", "风机叶片", "变桨系统", "偏航系统", "主齿轮箱"});
+    nav->addItem({"轴承", "未知分类"});
+    nav->addItem({"金刚石顶锤", "未知分类"});
+    ui->centerLayout->setAlignment(Qt::AlignLeft);
+    ui->centerLayout->addWidget(nav);
 
 }
 

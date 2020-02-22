@@ -11,6 +11,7 @@
 #include <QPainterPath>
 #include <QRect>
 #include <QFontDatabase>
+#include "navigationbar.h"
 
 
 namespace Ui {
