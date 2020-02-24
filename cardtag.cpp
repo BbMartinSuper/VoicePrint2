@@ -56,8 +56,18 @@ void CardTag::setTitle(const QString &text)
 
 void CardTag::setMiniSize(const int &width, const int &height)
 {
-    testWidget->setMinimumSize(width, height);
+//    testWidget->setMinimumSize(width, height);
+    testWidget->setFixedSize(width, height);
 //    qDebug() << "宽：" <<this->size().width();
 //    qDebug() << "高：" <<this->size().height();
     testWidget->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
+}
+
+void CardTag::resizeEvent(QResizeEvent *)
+{
+    currentWidth = this->width();
+    currentHeight = this->height();
+    emit currentSize(currentWidth, currentHeight);
+    testWidget->setFixedSize(this->width()-20, this->height()-20);
+//    testWidget->setFixedSize(this->width(), this->height());
 }

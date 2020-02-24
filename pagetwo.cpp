@@ -12,6 +12,11 @@ PageTwo::PageTwo(QWidget *parent) :
     /*设置属性*/
     ui->cardFFT->setTitle("FFT");
     ui->cardFFT->setMiniSize(270-5, 245-20);
+//    ui->cardFFT->setiSize(270-5, 245-20);
+    connect(ui->cardFFT, &CardTag::currentSize, this, [=](int wid, int hei){
+        qDebug() << "尺寸:" << wid << hei;
+//        ui->cardFFT->setMiniSize(wid-20, hei-20);
+    });
 //    qDebug() << "宽：" << ui->cardFFT->frameSize();
 //    qDebug() << "高：" << ui->cardFFT->height();
 
@@ -29,6 +34,12 @@ PageTwo::PageTwo(QWidget *parent) :
 
 
 }
+
+void PageTwo::resizeEvent(QResizeEvent *)
+{
+    qDebug()<< "pageTwo：" << size();
+}
+
 
 PageTwo::~PageTwo()
 {

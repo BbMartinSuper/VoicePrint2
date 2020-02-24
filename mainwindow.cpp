@@ -6,10 +6,6 @@ MainWindow::MainWindow(QWidget *parent) :
     ui(new Ui::MainWindow)
 {
     ui->setupUi(this);
-
-//    QVBoxLayout* mainLayout = new QVBoxLayout;
-//    mainLayout->addWidget(this);
-//    setLayout(mainLayout);
     ui->center->setStyleSheet("#center{background-color: white;}");
 
 
@@ -95,10 +91,13 @@ MainWindow::MainWindow(QWidget *parent) :
     nav->addItem({"轴承", "未知分类"});
     nav->addItem({"金刚石顶锤", "未知分类"});
     ui->centerLayout->setAlignment(Qt::AlignLeft);
-    ui->centerLayout->addWidget(nav, 0, Qt::AlignLeft);
+    ui->centerLayout->addWidget(nav, 1, Qt::AlignLeft);
 
 
     /*---------------------------实现导航栏切换功能------------------------------*/
+
+    ui->center->setMinimumSize(1366, 648);
+    ui->center->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
     /*新建【风电机组】页面*/
     homeWT = new PageOne;
     homeWT->setSizePolicy(QSizePolicy::Expanding,QSizePolicy::Expanding);
@@ -107,8 +106,10 @@ MainWindow::MainWindow(QWidget *parent) :
 
     /*新建【风机叶片】页面*/
     bladePage = new PageTwo;
-//    bladePage->setSizePolicy(QSizePolicy::Expanding,QSizePolicy::Expanding);
+    bladePage->setSizePolicy(QSizePolicy::Expanding,QSizePolicy::Expanding);
+    bladePage->setFixedWidth(1200);
     ui->centerLayout->addWidget(bladePage, 0, Qt::AlignLeft);
+//    ui->centerLayout->setSpacing(20);
 //    bladePage->hide();
 
     /*切换*/
@@ -130,6 +131,15 @@ MainWindow::MainWindow(QWidget *parent) :
     ui->centerLayout->setAlignment(Qt::AlignLeft);
 }
 
+
+void MainWindow::resizeEvent(QResizeEvent *)
+{
+    qDebug() << "center：" << ui->center->size();
+    qDebug() << ui->center->size() * 0.85;
+//    double wid = (double)ui->center->size();
+    int wid2 = ui->center->width() * 0.86;
+    bladePage->setFixedWidth(wid2);
+}
 
 MainWindow::~MainWindow()
 {

@@ -33,6 +33,8 @@ private:
     int logoFontId;
     PageOne *homeWT;
     PageTwo *bladePage;
+
+    void resizeEvent(QResizeEvent*);
 };
 
 #endif // MAINWINDOW_H

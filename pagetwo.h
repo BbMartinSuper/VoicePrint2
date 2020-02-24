@@ -5,6 +5,7 @@
 #include <cardtag.h>
 #include "QGridLayout"
 #include <QString>
+#include <QDebug>
 
 namespace Ui {
 class PageTwo;
@@ -22,6 +23,8 @@ private:
     Ui::PageTwo *ui;
     QGridLayout *mainLayout;
     CardTag *cardFFT;
+
+    void resizeEvent(QResizeEvent *);
 
 };
 

@@ -18,7 +18,7 @@ public:
     explicit CardTag(QWidget *parent = nullptr);
     void setTitle(const QString &text);
     void setMiniSize(const int &width, const int &height);
-//    void resizeEvent(QResizeEvent *);
+    void resizeEvent(QResizeEvent *);
 
 private:
     QGridLayout *mini_layout;
@@ -26,9 +26,12 @@ private:
     QLabel *p_titleLogo;
     QLabel *p_titleBar;
     QString title;
+    int currentWidth;
+    int currentHeight;
 
 
 signals:
+    void currentSize(int height, int width);
 
 public slots:
 };
