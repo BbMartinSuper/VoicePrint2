@@ -86,7 +86,7 @@ MainWindow::MainWindow(QWidget *parent) :
 
 
     /*---------------------------导航栏nav-----------------------*/
-    NavigationBar *nav = new NavigationBar;
+    nav = new NavigationBar;
     nav->addItem({"风电机组", "风机叶片", "变桨系统", "偏航系统", "主齿轮箱"});
     nav->addItem({"轴承", "未知分类"});
     nav->addItem({"金刚石顶锤", "未知分类"});
@@ -137,8 +137,10 @@ void MainWindow::resizeEvent(QResizeEvent *)
     qDebug() << "center：" << ui->center->size();
     qDebug() << ui->center->size() * 0.85;
 //    double wid = (double)ui->center->size();
-    int wid2 = ui->center->width() * 0.86;
-    bladePage->setFixedWidth(wid2);
+    int rightWid = ui->center->width() * 0.86;
+    bladePage->setFixedWidth(rightWid);
+    int navWid = width() - rightWid - 10;
+    nav->setWidth(navWid);
 }
 
 MainWindow::~MainWindow()

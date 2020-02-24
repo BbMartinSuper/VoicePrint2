@@ -33,6 +33,7 @@ private:
     int logoFontId;
     PageOne *homeWT;
     PageTwo *bladePage;
+    NavigationBar *nav;
 
     void resizeEvent(QResizeEvent*);
 };

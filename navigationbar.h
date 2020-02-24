@@ -20,6 +20,7 @@ class NavigationBar : public QWidget
 public:
     explicit NavigationBar(QWidget *parent = nullptr);
     void addItem(const QList<QString> &titleList);
+    void setWidth(int &wid);
 
 protected:
     void paintEvent(QPaintEvent *);
@@ -32,6 +33,7 @@ private:
     QString backgroundColor;
     QString selectedColor;
     int rowHeight;
+    int navWidth;
 
     /*关于字体设置*/
     int logoFontId;

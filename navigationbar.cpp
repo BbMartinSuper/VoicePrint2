@@ -2,7 +2,8 @@
 
 NavigationBar::NavigationBar(QWidget *parent) : QWidget(parent)
 {
-    setMinimumWidth(180);
+    navWidth = 180;
+    setMinimumWidth(navWidth);
     backgroundColor = "#F0F0F0"; //f0f0f0
     selectedColor = "#4EA0EA"; //4ea0ea
     rowHeight = 42;
@@ -86,7 +87,7 @@ void NavigationBar::paintEvent(QPaintEvent *)
         /*绘制选中时的蓝色圆角矩形*/
         if (count==currentIndex) {
             QPainterPath itemPath;
-            itemPath.addRoundedRect(12, count * rowHeight+24, 155, 33, 7, 7);
+            itemPath.addRoundedRect(12, count * rowHeight+24, width()-12-12, 33, 7, 7);
             painter.fillPath(itemPath, QColor(selectedColor));
             painter.setFont(itemFont);
         }
@@ -114,12 +115,19 @@ void NavigationBar::paintEvent(QPaintEvent *)
             painter.drawText(QRect(20, count * rowHeight+20, width()-20, rowHeight), Qt::AlignVCenter | Qt::AlignHCenter, str);
             painter.setFont(logoIconFont);
             // 子节点图标
-            painter.drawText(QRect(30, count * rowHeight+20, width()-30, rowHeight), Qt::AlignVCenter | Qt::AlignLeft, QChar(logoList[str]));
+            painter.drawText(QRect(width()*0.2, count * rowHeight+20, width()-30, rowHeight), Qt::AlignVCenter | Qt::AlignLeft, QChar(logoList[str]));
         }
 
         ++count;
     }
 
+}
+
+void NavigationBar::setWidth(int &wid)
+{
+    navWidth = wid;
+    setFixedWidth(wid);
+    update();
 }
 
 void NavigationBar::mouseMoveEvent(QMouseEvent *e)
