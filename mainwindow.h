@@ -13,6 +13,7 @@
 #include <QFontDatabase>
 #include "navigationbar.h"
 #include "pageone.h"
+#include "pagetwo.h"
 
 
 namespace Ui {
@@ -31,6 +32,7 @@ private:
     Ui::MainWindow *ui;
     int logoFontId;
     PageOne *homeWT;
+    PageTwo *bladePage;
 };
 
 #endif // MAINWINDOW_H

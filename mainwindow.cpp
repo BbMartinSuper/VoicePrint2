@@ -98,17 +98,32 @@ MainWindow::MainWindow(QWidget *parent) :
     ui->centerLayout->addWidget(nav, 0, Qt::AlignLeft);
 
 
-    /*导航栏切换功能实现*/
+    /*---------------------------实现导航栏切换功能------------------------------*/
+    /*新建【风电机组】页面*/
     homeWT = new PageOne;
     homeWT->setSizePolicy(QSizePolicy::Expanding,QSizePolicy::Expanding);
-    ui->centerLayout->addWidget(homeWT, 6, Qt::AlignLeft);
+    ui->centerLayout->addWidget(homeWT, 0, Qt::AlignLeft);
+    homeWT->hide();
+
+    /*新建【风机叶片】页面*/
+    bladePage = new PageTwo;
+//    bladePage->setSizePolicy(QSizePolicy::Expanding,QSizePolicy::Expanding);
+    ui->centerLayout->addWidget(bladePage, 0, Qt::AlignLeft);
+//    bladePage->hide();
+
+    /*切换*/
     connect(nav, &NavigationBar::currentItemChanged, this, [=](QString &item){
 //        qDebug() << item;
         if (item=="风电机组") {
             homeWT->show();
+            bladePage->hide();
+            ui->centerLayout->setSpacing(20);
+
         }
-        else {
+        if (item=="风机叶片") {
             homeWT->hide();
+            bladePage->show();
+            ui->centerLayout->setSpacing(0);
         }
 
     });

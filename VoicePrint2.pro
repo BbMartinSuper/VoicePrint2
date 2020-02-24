@@ -25,20 +25,25 @@ DEFINES += QT_DEPRECATED_WARNINGS
 CONFIG += c++11
 
 SOURCES += \
+        cardtag.cpp \
         main.cpp \
         mainwindow.cpp \
         navigationbar.cpp \
         pageone.cpp \
+        pagetwo.cpp \
         samplecount.cpp
 
 HEADERS += \
+        cardtag.h \
         mainwindow.h \
         navigationbar.h \
         pageone.h \
+        pagetwo.h \
         samplecount.h
 
 FORMS += \
-        mainwindow.ui
+        mainwindow.ui \
+        pagetwo.ui
 
 # Default rules for deployment.
 qnx: target.path = /tmp/$${TARGET}/bin
