@@ -18,47 +18,17 @@ PageTwo::PageTwo(QWidget *parent) :
     /*------------------------------FFT--------------------------------*/
     ui->cardFFT->setTitle("FFT");
     ui->cardFFT->setMiniSize(270-5, 245-20); // 初始化大小
-    //    connect(ui->cardFFT, &CardTag::currentSize, this, [=](int wid, int hei){
-    //        qDebug() << "尺寸:" << wid << hei;
-    //    });
 
+    int N = mydata.size();
     QList<double> fftData;
-    int len = mydata.size();
-    fftw_complex *out, *in;
-    fftw_plan p;
-    int N= len;
-    int i;
-    int j;
-    in = (fftw_complex*) fftw_malloc(sizeof(fftw_complex) * N);
-    out = (fftw_complex*) fftw_malloc(sizeof(fftw_complex) * N);
-    for( i=0; i < N; i++)
-    {
-        in[i][0] = mydata[i];
-        in[i][1] = 0.0;
-    }
-    p = fftw_plan_dft_1d(N, in, out, FFTW_FORWARD, FFTW_ESTIMATE);
-    fftw_execute(p); /* repeat as needed*/
-    double maxFFT=0;
-    for(j = 0;j < N; j++)
-    {
-        double real = out[j][0] /100;
-        double img = out[j][1] /100;
-        double temp = sqrt(real*real + img*img);
-        fftData.append(temp);
-        if (maxFFT<temp) maxFFT=temp;
-    }
-    qDebug()<<"fft的最大值：" << maxFFT;
-    fftw_destroy_plan(p);
-    fftw_free(in);
-    fftw_free(out);
-
+    myfft(mydata, fftData);
 
     /*画图*/
     QLineSeries *fftSeries = new QLineSeries();
     fftSeries->setUseOpenGL(true);
     for (int i=0; i<fftData.size()/20; i++)
     {
-        *fftSeries << QPointF((double)i*44100/N, fftData[i]/maxFFT);
+        *fftSeries << QPointF((double)i*44100/N, fftData[i]);
     }
     QChart *fftChart = new QChart();
     fftChart->legend()->hide();
@@ -106,11 +76,6 @@ PageTwo::PageTwo(QWidget *parent) :
 
     QLineSeries *series = new QLineSeries();
     series->setUseOpenGL(true);  // 开了OpenGL就不卡啦！
-    //    QPen linePen;
-    //    linePen.setBrush(QColor("#4EA0EA"));
-    //    linePen.setWidth(2);
-    //    series->setPen(linePen);
-    //    series->setColor(QColor("#EE769A"));
     for (int i=0; i<mydata.size(); i++)
     {
         *series << QPointF(i, mydata[i]);
@@ -119,10 +84,6 @@ PageTwo::PageTwo(QWidget *parent) :
     chart->legend()->hide();
     chart->setBackgroundVisible(false);
     chart->addSeries(series);
-    //    chart->createDefaultAxes();
-    //    chart->axisY()->setLabelsVisible(false);
-    //    chart->axis()->labelsVisible(false);
-    //    chart->setTitle("Simple line chart example");
 
     /*设置Y坐标*/
     QValueAxis *timeAxisY = new QValueAxis;
@@ -131,7 +92,6 @@ PageTwo::PageTwo(QWidget *parent) :
     timeAxisY->setLabelsFont(QFont("黑体", 7));
     timeAxisY->setTickCount(3);
     timeAxisY->setMinorTickCount(1);
-    //    chart->setAxisY(timeAxisY);
     chart->addAxis(timeAxisY, Qt::AlignLeft);
 
     /*设置X坐标*/
@@ -151,7 +111,18 @@ PageTwo::PageTwo(QWidget *parent) :
     ui->cardTime->setStyleSheet("background-color: rgba(255,255,255,0)"); // 将丑陋的背景灰色去掉
 
 
+    connect(this, &PageTwo::dropfile, this, [=](QString filename){
+        ReadWav(filename);
+        QList<double> fftdata;
+        myfft(mydata, fftdata);
+        fftChart->removeSeries(fftSeries);
+        for (int i=0; i<mydata.size(); i++)
+        {
+            *fftSeries << QPointF(i, mydata[i]);
+        }
+        fftChart->addSeries(fftSeries);
 
+    });
 
 
 
@@ -208,7 +179,7 @@ void PageTwo::dropEvent(QDropEvent *event)
     {
         QList<QUrl> urlList = mimeData->urls();
         voiceUrl = urlList.at(0).toLocalFile();
-        ui->cardFFT->update();
+        emit dropfile(voiceUrl);
     }
     qDebug() << voiceUrl;
 }
@@ -337,4 +308,39 @@ void PageTwo::ReadWav (const QString fileName)
 PageTwo::~PageTwo()
 {
     delete ui;
+}
+
+
+void PageTwo::myfft(QList<qint16> &data, QList<double> &fft)
+{
+
+    int len = data.size();
+    fftw_complex *out, *in;
+    fftw_plan p;
+    int N= len;
+    int i;
+    int j;
+    in = (fftw_complex*) fftw_malloc(sizeof(fftw_complex) * N);
+    out = (fftw_complex*) fftw_malloc(sizeof(fftw_complex) * N);
+    for( i=0; i < N; i++)
+    {
+        in[i][0] = mydata[i];
+        in[i][1] = 0.0;
+    }
+    p = fftw_plan_dft_1d(N, in, out, FFTW_FORWARD, FFTW_ESTIMATE);
+    fftw_execute(p); /* repeat as needed*/
+    double maxFFT=0;
+    for(j = 0;j < N; j++)
+    {
+        double real = out[j][0] /100;
+        double img = out[j][1] /100;
+        double temp = sqrt(real*real + img*img);
+        fft.append(temp);
+        if (maxFFT<temp) maxFFT=temp;
+    }
+    qDebug()<<"fft的最大值：" << maxFFT;
+    fftw_destroy_plan(p);
+    fftw_free(in);
+    fftw_free(out);
+
 }

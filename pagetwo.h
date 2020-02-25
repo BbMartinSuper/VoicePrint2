@@ -41,15 +41,18 @@ private:
     QGridLayout *mainLayout;
     CardTag *cardFFT;
     QLabel *picture;
+
+
     QString voiceUrl;
-
-
-
     QList<qint16> mydata;  // 声音波形文件
 
 
     void resizeEvent(QResizeEvent *);
     void ReadWav (const QString fileName);
+    void myfft(QList<qint16> &data, QList<double> &fft);
+
+signals:
+    void dropfile(QString filename);
 
 };
 
