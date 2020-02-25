@@ -25,7 +25,7 @@
   <property name="windowTitle">
    <string>Form</string>
   </property>
-  <layout class="QVBoxLayout" name="verticalLayout_3">
+  <layout class="QVBoxLayout" name="PageTwoLayout">
    <property name="leftMargin">
     <number>0</number>
    </property>
@@ -37,7 +37,7 @@
        <verstretch>0</verstretch>
       </sizepolicy>
      </property>
-     <layout class="QHBoxLayout" name="horizontalLayout_3">
+     <layout class="QHBoxLayout" name="detailLayout">
       <item>
        <layout class="QVBoxLayout" name="left">
         <item>
@@ -90,7 +90,7 @@
             <height>0</height>
            </size>
           </property>
-          <layout class="QHBoxLayout" name="horizontalLayout_7"/>
+          <layout class="QHBoxLayout" name="cardTimeLayout"/>
          </widget>
         </item>
        </layout>
@@ -111,6 +111,15 @@
             <height>0</height>
            </size>
           </property>
+          <layout class="QGridLayout" name="gridLayout">
+           <item row="0" column="0">
+            <widget class="QLabel" name="label_2">
+             <property name="text">
+              <string>一个图片</string>
+             </property>
+            </widget>
+           </item>
+          </layout>
          </widget>
         </item>
         <item>
@@ -154,7 +163,15 @@
        <height>95</height>
       </size>
      </property>
-     <layout class="QHBoxLayout" name="horizontalLayout_4"/>
+     <layout class="QHBoxLayout" name="playerLayout">
+      <item>
+       <widget class="QLabel" name="label">
+        <property name="text">
+         <string>这里是播放器！（占位</string>
+        </property>
+       </widget>
+      </item>
+     </layout>
     </widget>
    </item>
   </layout>

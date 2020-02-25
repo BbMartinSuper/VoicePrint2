@@ -7,7 +7,7 @@ NavigationBar::NavigationBar(QWidget *parent) : QWidget(parent)
     backgroundColor = "#F0F0F0"; //f0f0f0
     selectedColor = "#4EA0EA"; //4ea0ea
     rowHeight = 42;
-    currentIndex = 0;  // 默认最开始显示的页面index
+    currentIndex = 1;  // 默认最开始显示的页面index
     lastIndex = currentIndex;
 
     /**设置字体**/
@@ -167,7 +167,7 @@ void NavigationBar::mousePressEvent(QMouseEvent *e)
 
     qDebug() << currentItem << "的父节点状态：" << isUnfold[currentItem];
     lastIndex = currentIndex;
-    update();
+    if (currentItem!="empty") update();
 }
 
 void NavigationBar::mouseReleaseEvent(QMouseEvent *e)

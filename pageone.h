@@ -16,6 +16,7 @@
 #include <samplecount.h>
 #include <QFont>
 #include <QChar>
+//#include <QMediaPlayer>
 
 class PageOne : public QWidget
 {

@@ -6,6 +6,15 @@
 #include "QGridLayout"
 #include <QString>
 #include <QDebug>
+#include <QMediaPlayer>
+#include <QtEndian>
+#include <QDebug>
+#include <QFile>
+#include <QDataStream>
+#include <QChart>
+
+#include <QtCharts/QChartView>
+#include <QtCharts/QLineSeries>
 
 namespace Ui {
 class PageTwo;
@@ -24,7 +33,13 @@ private:
     QGridLayout *mainLayout;
     CardTag *cardFFT;
 
+
+
+    QList<qint16> mydata;  // 声音波形文件
+
+
     void resizeEvent(QResizeEvent *);
+    void ReadWav (const QString fileName);
 
 };
 

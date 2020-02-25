@@ -1,36 +1,76 @@
 #include "pagetwo.h"
 #include "ui_pagetwo.h"
 
+QT_CHARTS_USE_NAMESPACE
+
+
 PageTwo::PageTwo(QWidget *parent) :
     QWidget(parent),
     ui(new Ui::PageTwo)
 {
     ui->setupUi(this);
 
+    /*读个文件*/
+    ReadWav("D:\\2019年12月8日\\A02-20000227110540.wav");
+
     /*定义*/
 
     /*设置属性*/
     ui->cardFFT->setTitle("FFT");
     ui->cardFFT->setMiniSize(270-5, 245-20);
-//    ui->cardFFT->setiSize(270-5, 245-20);
     connect(ui->cardFFT, &CardTag::currentSize, this, [=](int wid, int hei){
         qDebug() << "尺寸:" << wid << hei;
-//        ui->cardFFT->setMiniSize(wid-20, hei-20);
     });
-//    qDebug() << "宽：" << ui->cardFFT->frameSize();
-//    qDebug() << "高：" << ui->cardFFT->height();
-
     ui->cardTimeFre->setTitle("时频图");
     ui->cardTimeFre->setMiniSize(270-5, 245-20);
 
+    /**********----------------------时域波形-----------------------**********/
     ui->cardTime->setTitle("时域波形");
-    ui->cardTime->setMiniSize(555-5, 250-22);
+    ui->cardTime->setMiniSize(555-5, 250-22); // 初始化大小
+
+    QLineSeries *series = new QLineSeries();
+
+    series->setUseOpenGL(true);  // 开了OpenGL就不卡啦！
+
+    for (int i=0; i<mydata.size(); i++)
+    {
+        *series << QPointF(i, mydata[i]);
+    }
+
+
+    QChart *chart = new QChart();
+    chart->legend()->hide();
+    chart->setTheme(QChart::ChartThemeLight);
+    chart->setBackgroundVisible(false);
+    chart->addSeries(series);
+    chart->createDefaultAxes();
+//    chart->setTitle("Simple line chart example");
+
+    QChartView *chartView = new QChartView(chart);
+    chartView->setRenderHint(QPainter::Antialiasing);
+    ui->cardTimeLayout->addWidget(chartView, Qt::AlignBottom);
+    ui->cardTimeLayout->setContentsMargins(20, 50, 20, 0);
+    ui->cardTime->setStyleSheet("background-color: rgba(255,255,255,0)"); // 将丑陋的背景灰色去掉
+
+
+
+
+
+
+    /**********----------------------图片-----------------------**********/
 
     ui->cardPic->setTitle("图片");
     ui->cardPic->setMiniSize(540-5, 210-15);
 
     ui->cardList->setTitle("音频列表");
     ui->cardList->setMiniSize(540-5, 290-25);
+
+    QMediaPlayer *mplayer = new QMediaPlayer(this);
+//    mplayer->setMedia(QUrl::fromLocalFile("..\\VoicePrint\\image\\music\\test.mp3"));
+
+    mplayer->setMedia(QUrl::fromLocalFile("D:\\Code\\QT\\VoicePrint\\image\\music\\test.wav"));
+    mplayer->setVolume(30);
+    mplayer->play();
 
 
 }
@@ -39,6 +79,125 @@ void PageTwo::resizeEvent(QResizeEvent *)
 {
     qDebug()<< "pageTwo：" << size();
 }
+
+
+void PageTwo::ReadWav (const QString fileName)
+{
+    struct wav_header_t
+    {
+        char chunkId[4]; //"RIFF" = 0x46464952
+        quint32 chunkSize; //28 [+ sizeof(wExtraFormatBytes) + wExtraFormatBytes] + sum(sizeof(chunk.id) + sizeof(chunk.size) + chunk.size)
+        char format[4]; //"WAVE" = 0x45564157
+        char subchunk1ID[4]; //"fmt " = 0x20746D66
+        quint32 subchunk1Size; //16 [+ sizeof(wExtraFormatBytes) + wExtraFormatBytes]
+        quint16 audioFormat;
+        quint16 numChannels;
+        quint32 sampleRate;
+        quint32 byteRate;
+        quint16 blockAlign;
+        quint16 bitsPerSample;
+        //[quint16 wExtraFormatBytes;]
+        //[Extra format bytes]
+
+    };
+    wav_header_t wavHeader;
+
+    if (fileName != "") {
+        QFile wavFile(fileName);
+        if (!wavFile.open(QIODevice::ReadOnly))
+        {
+            qDebug() << "Error: Could not open file!";
+            return;
+        }
+
+        //Read WAV file header
+        QDataStream analyzeHeader (&wavFile);
+        analyzeHeader.setByteOrder(QDataStream::LittleEndian);
+        analyzeHeader.readRawData(wavHeader.chunkId, 4); // "RIFF"
+        analyzeHeader >> wavHeader.chunkSize; // File Size
+        analyzeHeader.readRawData(wavHeader.format,4); // "WAVE"
+        analyzeHeader.readRawData(wavHeader.subchunk1ID,4); // "fmt"
+        analyzeHeader >> wavHeader.subchunk1Size; // Format length
+        analyzeHeader >> wavHeader.audioFormat; // Format type
+        analyzeHeader >> wavHeader.numChannels; // Number of channels
+        analyzeHeader >> wavHeader.sampleRate; // Sample rate
+        analyzeHeader >> wavHeader.byteRate; // (Sample Rate * BitsPerSample * Channels) / 8
+        analyzeHeader >> wavHeader.blockAlign; // (BitsPerSample * Channels) / 8.1
+        analyzeHeader >> wavHeader.bitsPerSample; // Bits per sample
+
+
+        //Search data chunk
+        quint32 chunkDataSize = 0;
+        QByteArray temp_buff;
+        char buff[0x04];
+        while (true)
+        {
+            QByteArray tmp = wavFile.read(0x04);
+            temp_buff.append(tmp);
+            int idx = temp_buff.indexOf("data");
+            if (idx >= 0)
+            {
+                int lenOfData = temp_buff.length() - (idx + 4);
+                memcpy(buff, temp_buff.constData() + idx + 4, lenOfData);
+                int bytesToRead = 4 - lenOfData;
+                // finish readind size of chunk
+                if (bytesToRead > 0)
+                {
+                    int read = wavFile.read(buff + lenOfData, bytesToRead);
+                    if (bytesToRead != read)
+                    {
+                        qDebug() << "Error: Something awful happens!";
+                        return;
+                    }
+                }
+                chunkDataSize = qFromLittleEndian<quint32>((const uchar*)buff);
+                break;
+            }
+            if (temp_buff.length() >= 8)
+            {
+                temp_buff.remove(0, 0x04);
+            }
+        }
+        if (!chunkDataSize)
+        {
+            qDebug() << "Error: Chunk data not found!";
+            return;
+        }
+
+        //Reading data from the file
+        int samples = 0;
+
+        if (wavHeader.numChannels == 2)
+        {
+//            saveFile.write("L\t R\r\n");
+        }
+        while (wavFile.read(buff, 0x04) > 0)
+        {
+            chunkDataSize -= 4;
+            qint16 sampleChannel1 = qFromLittleEndian<qint16>((const uchar*)buff);
+            qint16 sampleChannel2 = qFromLittleEndian<qint16>((const uchar*)(buff + 2));
+            switch (wavHeader.numChannels) {
+            case 1:
+//                saveFile.write(QString("%1\r\n %2\r\n").arg(sampleChannel1).arg(sampleChannel2).toUtf8());
+                mydata << sampleChannel1 << sampleChannel2;
+//                qDebug() << sampleChannel1 << sampleChannel2;
+                break;
+            case 2:
+//                saveFile.write(QString("%1\t %2\r\n").arg(sampleChannel1).arg(sampleChannel2).toUtf8());
+                break;
+            }
+            // check the end of the file
+            if (chunkDataSize == 0 || chunkDataSize & 0x80000000)
+            {
+                break;
+            }
+        }
+        ++samples;
+        qDebug() << "Readed " << samples << " samples...";
+        wavFile.close();
+    }
+}
+
 
 
 PageTwo::~PageTwo()
