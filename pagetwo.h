@@ -44,11 +44,10 @@ private:
 
 
     QString voiceUrl;
-    QList<qint16> mydata;  // 声音波形文件
 
 
     void resizeEvent(QResizeEvent *);
-    void ReadWav (const QString fileName);
+    void ReadWav (const QString fileName, QList<qint16> &data);
     void myfft(QList<qint16> &data, QList<double> &fft);
 
 signals:

@@ -13,23 +13,25 @@ PageTwo::PageTwo(QWidget *parent) :
 
     /*读个文件*/
     voiceUrl = "D:\\2019年12月8日\\A02-20000227110540.wav";
-    ReadWav(voiceUrl);
+    QList<qint16> initdata;  // 声音波形文件
+    ReadWav(voiceUrl, initdata);
 
     /*------------------------------FFT--------------------------------*/
     ui->cardFFT->setTitle("FFT");
     ui->cardFFT->setMiniSize(270-5, 245-20); // 初始化大小
 
-    int N = mydata.size();
+    int N = initdata.size();
     QList<double> fftData;
-    myfft(mydata, fftData);
+    myfft(initdata, fftData);
 
     /*画图*/
     QLineSeries *fftSeries = new QLineSeries();
     fftSeries->setUseOpenGL(true);
     for (int i=0; i<fftData.size()/20; i++)
     {
-        *fftSeries << QPointF((double)i*44100/N, fftData[i]);
+        *fftSeries << QPointF(i, fftData[i]);
     }
+    qDebug() << "initdata"<< fftData.size()/20;
     QChart *fftChart = new QChart();
     fftChart->legend()->hide();
     fftChart->setBackgroundVisible(false);
@@ -48,6 +50,7 @@ PageTwo::PageTwo(QWidget *parent) :
     /*设置Y坐标轴*/
     QValueAxis *fftAxisY = new QValueAxis;
     fftAxisY->setRange(0, 1);
+    fftAxisY->setLabelsVisible(true);
     fftAxisY->setLabelFormat("%.1f");
     fftAxisY->setLabelsFont(QFont("黑体", 7));
     fftAxisY->setTickCount(3);
@@ -76,9 +79,9 @@ PageTwo::PageTwo(QWidget *parent) :
 
     QLineSeries *series = new QLineSeries();
     series->setUseOpenGL(true);  // 开了OpenGL就不卡啦！
-    for (int i=0; i<mydata.size(); i++)
+    for (int i=0; i<initdata.size(); i++)
     {
-        *series << QPointF(i, mydata[i]);
+        *series << QPointF(i, initdata[i]);
     }
     QChart *chart = new QChart();
     chart->legend()->hide();
@@ -112,15 +115,34 @@ PageTwo::PageTwo(QWidget *parent) :
 
 
     connect(this, &PageTwo::dropfile, this, [=](QString filename){
-        ReadWav(filename);
+        /*重画FFT*/
+        QList<qint16> rawdata;
+        ReadWav(filename, rawdata);
         QList<double> fftdata;
-        myfft(mydata, fftdata);
+        myfft(rawdata, fftdata);
         fftChart->removeSeries(fftSeries);
-        for (int i=0; i<mydata.size(); i++)
-        {
-            *fftSeries << QPointF(i, mydata[i]);
+        fftSeries->clear();
+        if (fftChart->series().isEmpty()){
+            for (int i=0; i<fftdata.size()/20; i++)
+            {
+                *fftSeries << QPointF(i, fftdata[i]);
+            }
         }
         fftChart->addSeries(fftSeries);
+        fftChart->resize(fftChart->size()+QSize(1, 1));
+        fftChart->resize(fftChart->size()-QSize(1, 1));
+        qDebug() << "rawdata：" << rawdata.size()/20;
+        /*重画时频图*/
+        chart->removeSeries(series);
+        series->clear();
+        for (int i=0; i<initdata.size(); i++)
+        {
+            *series << QPointF(i, rawdata[i]);
+        }
+        chartView->resize(chartView->size()+QSize(1, 1));
+        chartView->resize(chartView->size()-QSize(1, 1));
+        chart->addSeries(series);
+
 
     });
 
@@ -155,12 +177,10 @@ PageTwo::PageTwo(QWidget *parent) :
 
 void PageTwo::resizeEvent(QResizeEvent *)
 {
-    qDebug()<< "pageTwo：" << size();
     /*图片的自适应*/
     int wid = width()*0.88*0.52;
     int hei = wid*261/743;
 
-//    qDebug()<< "预计设定PageTwo：" << wid << hei;
     picture->setFixedSize(wid, hei);
 }
 
@@ -186,8 +206,9 @@ void PageTwo::dropEvent(QDropEvent *event)
 
 
 
-void PageTwo::ReadWav (const QString fileName)
+void PageTwo::ReadWav (const QString fileName, QList<qint16> &data)
 {
+    data.clear();
     struct wav_header_t
     {
         char chunkId[4]; //"RIFF" = 0x46464952
@@ -284,7 +305,7 @@ void PageTwo::ReadWav (const QString fileName)
             switch (wavHeader.numChannels) {
             case 1:
                 //                saveFile.write(QString("%1\r\n %2\r\n").arg(sampleChannel1).arg(sampleChannel2).toUtf8());
-                mydata << sampleChannel1 << sampleChannel2;
+                data << sampleChannel1 << sampleChannel2;
                 //                qDebug() << sampleChannel1 << sampleChannel2;
                 break;
             case 2:
@@ -298,7 +319,7 @@ void PageTwo::ReadWav (const QString fileName)
             }
         }
         ++samples;
-        qDebug() << "Readed " << samples << " samples...";
+//        qDebug() << "Readed " << samples << " samples...";
         wavFile.close();
     }
 }
@@ -313,7 +334,7 @@ PageTwo::~PageTwo()
 
 void PageTwo::myfft(QList<qint16> &data, QList<double> &fft)
 {
-
+    fft.clear();
     int len = data.size();
     fftw_complex *out, *in;
     fftw_plan p;
@@ -324,7 +345,7 @@ void PageTwo::myfft(QList<qint16> &data, QList<double> &fft)
     out = (fftw_complex*) fftw_malloc(sizeof(fftw_complex) * N);
     for( i=0; i < N; i++)
     {
-        in[i][0] = mydata[i];
+        in[i][0] = data[i];
         in[i][1] = 0.0;
     }
     p = fftw_plan_dft_1d(N, in, out, FFTW_FORWARD, FFTW_ESTIMATE);
@@ -338,7 +359,7 @@ void PageTwo::myfft(QList<qint16> &data, QList<double> &fft)
         fft.append(temp);
         if (maxFFT<temp) maxFFT=temp;
     }
-    qDebug()<<"fft的最大值：" << maxFFT;
+//    qDebug()<<"fft的最大值：" << maxFFT;
     fftw_destroy_plan(p);
     fftw_free(in);
     fftw_free(out);
