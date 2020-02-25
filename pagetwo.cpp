@@ -20,6 +20,32 @@ PageTwo::PageTwo(QWidget *parent) :
     //        qDebug() << "尺寸:" << wid << hei;
     //    });
 
+    QList<double> fftData;
+    int len = mydata.size();
+    fftw_complex *out, *in;
+    fftw_plan p;
+    int N= len;
+    int i;
+    int j;
+    in = (fftw_complex*) fftw_malloc(sizeof(fftw_complex) * N);
+    out = (fftw_complex*) fftw_malloc(sizeof(fftw_complex) * N);
+    for( i=0; i < N; i++)
+    {
+        in[i][0] = mydata[i];
+        in[i][1] = 0.0;
+    }
+    p = fftw_plan_dft_1d(N, in, out, FFTW_FORWARD, FFTW_ESTIMATE);
+    qDebug() << mydata.size();
+    fftw_execute(p); /* repeat as needed*/
+    for(j = 0;j < N; j++)
+    {
+        fftData.append(sqrt(out[j][0]*out[j][0] + out[j][1]*out[j][1]));
+    }
+    qDebug() <<fftData.size();
+    fftw_destroy_plan(p);
+    fftw_free(in);
+    fftw_free(out);
+
 
 
 

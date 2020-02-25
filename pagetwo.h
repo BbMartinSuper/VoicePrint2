@@ -15,7 +15,7 @@
 #include <fftw3.h>
 #include <QtCharts/QChartView>
 #include <QtCharts/QLineSeries>
-//#include <qmath.h>
+#include <qmath.h>
 
 namespace Ui {
 class PageTwo;
