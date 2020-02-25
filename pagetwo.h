@@ -17,6 +17,8 @@
 #include <QtCharts/QLineSeries>
 #include <qmath.h>
 #include <QValueAxis>
+#include <QDragEnterEvent>
+#include <QMimeData>
 
 namespace Ui {
 class PageTwo;
@@ -30,11 +32,16 @@ public:
     explicit PageTwo(QWidget *parent = nullptr);
     ~PageTwo();
 
+protected:
+    void dragEnterEvent(QDragEnterEvent *event);
+    void dropEvent(QDropEvent *event);
+
 private:
     Ui::PageTwo *ui;
     QGridLayout *mainLayout;
     CardTag *cardFFT;
     QLabel *picture;
+    QString voiceUrl;
 
 
 

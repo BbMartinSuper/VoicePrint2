@@ -158,6 +158,7 @@ void MainWindow::mouseDoubleClickEvent(QMouseEvent *event)
         }
         else setWindowState(Qt::WindowNoState);
     }
+    event->ignore();
 }
 
 void MainWindow::mousePressEvent(QMouseEvent *event)

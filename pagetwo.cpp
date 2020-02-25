@@ -9,9 +9,11 @@ PageTwo::PageTwo(QWidget *parent) :
     ui(new Ui::PageTwo)
 {
     ui->setupUi(this);
+    setAcceptDrops(true);
 
     /*读个文件*/
-    ReadWav("D:\\2019年12月8日\\A02-20000227110540.wav");
+    voiceUrl = "D:\\2019年12月8日\\A02-20000227110540.wav";
+    ReadWav(voiceUrl);
 
     /*------------------------------FFT--------------------------------*/
     ui->cardFFT->setTitle("FFT");
@@ -69,9 +71,9 @@ PageTwo::PageTwo(QWidget *parent) :
     fftAxisX->setLabelFormat("%u");   //设置刻度的格式
     fftAxisX->setGridLineVisible(false);
     fftAxisX->setLabelsFont(QFont("黑体", 7));   //网格线可见
-//    axisX->setTickCount();       //设置多少格
-//    axisX->setMinorTickCount(1);   //设置每格小刻度线的数目
-    fftChart->setAxisX(fftAxisX);     //为chart设置X轴,并把轴附加到series线上
+    //    axisX->setTickCount();       //设置多少格
+    //    axisX->setMinorTickCount(1);   //设置每格小刻度线的数目
+    fftChart->addAxis(fftAxisX, Qt::AlignBottom);     //为chart设置X轴,并把轴附加到series线上
 
     /*设置Y坐标轴*/
     QValueAxis *fftAxisY = new QValueAxis;
@@ -108,7 +110,7 @@ PageTwo::PageTwo(QWidget *parent) :
     //    linePen.setBrush(QColor("#4EA0EA"));
     //    linePen.setWidth(2);
     //    series->setPen(linePen);
-//    series->setColor(QColor("#EE769A"));
+    //    series->setColor(QColor("#EE769A"));
     for (int i=0; i<mydata.size(); i++)
     {
         *series << QPointF(i, mydata[i]);
@@ -129,7 +131,7 @@ PageTwo::PageTwo(QWidget *parent) :
     timeAxisY->setLabelsFont(QFont("黑体", 7));
     timeAxisY->setTickCount(3);
     timeAxisY->setMinorTickCount(1);
-//    chart->setAxisY(timeAxisY);
+    //    chart->setAxisY(timeAxisY);
     chart->addAxis(timeAxisY, Qt::AlignLeft);
 
     /*设置X坐标*/
@@ -137,7 +139,7 @@ PageTwo::PageTwo(QWidget *parent) :
     timeAxisX->setRange(0,11);
     timeAxisX->setLabelFormat("%u");
     timeAxisX->setLabelsFont(QFont("黑体", 7));
-//    timeAxisX->setMinorTickCount(1);
+    //    timeAxisX->setMinorTickCount(1);
     timeAxisX->setGridLineVisible(false);
     chart->addAxis(timeAxisX, Qt::AlignBottom);
 
@@ -187,9 +189,30 @@ void PageTwo::resizeEvent(QResizeEvent *)
     int wid = width()*0.88*0.52;
     int hei = wid*261/743;
 
-    qDebug()<< "预计设定PageTwo：" << wid << hei;
+//    qDebug()<< "预计设定PageTwo：" << wid << hei;
     picture->setFixedSize(wid, hei);
 }
+
+
+void PageTwo::dragEnterEvent(QDragEnterEvent *event)
+{
+    if (event->mimeData()->hasUrls()) event->acceptProposedAction();
+    else event->ignore();
+}
+
+
+void PageTwo::dropEvent(QDropEvent *event)
+{
+    const QMimeData *mimeData = event->mimeData();
+    if (mimeData->hasUrls())
+    {
+        QList<QUrl> urlList = mimeData->urls();
+        voiceUrl = urlList.at(0).toLocalFile();
+        ui->cardFFT->update();
+    }
+    qDebug() << voiceUrl;
+}
+
 
 
 void PageTwo::ReadWav (const QString fileName)
