@@ -13,25 +13,37 @@ PageTwo::PageTwo(QWidget *parent) :
     /*读个文件*/
     ReadWav("D:\\2019年12月8日\\A02-20000227110540.wav");
 
-    /*定义*/
-
-    /*设置属性*/
+    /*------------------------------FFT--------------------------------*/
     ui->cardFFT->setTitle("FFT");
-    ui->cardFFT->setMiniSize(270-5, 245-20);
-    connect(ui->cardFFT, &CardTag::currentSize, this, [=](int wid, int hei){
-        qDebug() << "尺寸:" << wid << hei;
-    });
+    ui->cardFFT->setMiniSize(270-5, 245-20); // 初始化大小
+    //    connect(ui->cardFFT, &CardTag::currentSize, this, [=](int wid, int hei){
+    //        qDebug() << "尺寸:" << wid << hei;
+    //    });
+
+
+
+
+
+
+
+
+
+    /*------------------------------时频图--------------------------------*/
     ui->cardTimeFre->setTitle("时频图");
     ui->cardTimeFre->setMiniSize(270-5, 245-20);
 
     /**********----------------------时域波形-----------------------**********/
+
     ui->cardTime->setTitle("时域波形");
     ui->cardTime->setMiniSize(555-5, 250-22); // 初始化大小
 
     QLineSeries *series = new QLineSeries();
 
     series->setUseOpenGL(true);  // 开了OpenGL就不卡啦！
-
+    QPen linePen;
+    linePen.setBrush(QColor("#4EA0EA"));
+    linePen.setWidth(2);
+    series->setPen(linePen);
     for (int i=0; i<mydata.size(); i++)
     {
         *series << QPointF(i, mydata[i]);
@@ -43,8 +55,10 @@ PageTwo::PageTwo(QWidget *parent) :
     chart->setTheme(QChart::ChartThemeLight);
     chart->setBackgroundVisible(false);
     chart->addSeries(series);
-    chart->createDefaultAxes();
-//    chart->setTitle("Simple line chart example");
+    //    chart->createDefaultAxes();
+    //    chart->axisY()->setLabelsVisible(false);
+    //    chart->axis()->labelsVisible(false);
+    //    chart->setTitle("Simple line chart example");
 
     QChartView *chartView = new QChartView(chart);
     chartView->setRenderHint(QPainter::Antialiasing);
@@ -60,13 +74,22 @@ PageTwo::PageTwo(QWidget *parent) :
     /**********----------------------图片-----------------------**********/
 
     ui->cardPic->setTitle("图片");
+    ui->cardPic->isTitleBarVisible(false);
     ui->cardPic->setMiniSize(540-5, 210-15);
+    picture = new QLabel();
+    picture->setPixmap(QPixmap("D:\\Code\\QT\\VoicePrint\\image\\icon\\intro_blade.png"));
+    picture->setFixedSize(530, 200);
+    picture->setScaledContents(true);
+    ui->cardPicLayout->addWidget(picture);
+    ui->cardPic->setStyleSheet("background-color: rgba(255,255,255,0)");
+
+    /*--------------------------------------------------------------------*/
 
     ui->cardList->setTitle("音频列表");
     ui->cardList->setMiniSize(540-5, 290-25);
 
     QMediaPlayer *mplayer = new QMediaPlayer(this);
-//    mplayer->setMedia(QUrl::fromLocalFile("..\\VoicePrint\\image\\music\\test.mp3"));
+    //    mplayer->setMedia(QUrl::fromLocalFile("..\\VoicePrint\\image\\music\\test.mp3"));
 
     mplayer->setMedia(QUrl::fromLocalFile("D:\\Code\\QT\\VoicePrint\\image\\music\\test.wav"));
     mplayer->setVolume(30);
@@ -78,6 +101,12 @@ PageTwo::PageTwo(QWidget *parent) :
 void PageTwo::resizeEvent(QResizeEvent *)
 {
     qDebug()<< "pageTwo：" << size();
+    /*图片的自适应*/
+    int wid = width()*0.88*0.52;
+    int hei = wid*285/743;
+
+    qDebug()<< "预计设定PageTwo：" << wid << hei;
+    picture->setFixedSize(wid, hei);
 }
 
 
@@ -169,7 +198,7 @@ void PageTwo::ReadWav (const QString fileName)
 
         if (wavHeader.numChannels == 2)
         {
-//            saveFile.write("L\t R\r\n");
+            //            saveFile.write("L\t R\r\n");
         }
         while (wavFile.read(buff, 0x04) > 0)
         {
@@ -178,12 +207,12 @@ void PageTwo::ReadWav (const QString fileName)
             qint16 sampleChannel2 = qFromLittleEndian<qint16>((const uchar*)(buff + 2));
             switch (wavHeader.numChannels) {
             case 1:
-//                saveFile.write(QString("%1\r\n %2\r\n").arg(sampleChannel1).arg(sampleChannel2).toUtf8());
+                //                saveFile.write(QString("%1\r\n %2\r\n").arg(sampleChannel1).arg(sampleChannel2).toUtf8());
                 mydata << sampleChannel1 << sampleChannel2;
-//                qDebug() << sampleChannel1 << sampleChannel2;
+                //                qDebug() << sampleChannel1 << sampleChannel2;
                 break;
             case 2:
-//                saveFile.write(QString("%1\t %2\r\n").arg(sampleChannel1).arg(sampleChannel2).toUtf8());
+                //                saveFile.write(QString("%1\t %2\r\n").arg(sampleChannel1).arg(sampleChannel2).toUtf8());
                 break;
             }
             // check the end of the file

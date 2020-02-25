@@ -19,6 +19,7 @@ public:
     void setTitle(const QString &text);
     void setMiniSize(const int &width, const int &height);
     void resizeEvent(QResizeEvent *);
+    void isTitleBarVisible(bool visible);
 
 private:
     QGridLayout *mini_layout;

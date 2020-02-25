@@ -37,7 +37,7 @@
        <verstretch>0</verstretch>
       </sizepolicy>
      </property>
-     <layout class="QHBoxLayout" name="detailLayout">
+     <layout class="QHBoxLayout" name="detailLayout" stretch="6,5">
       <item>
        <layout class="QVBoxLayout" name="left">
         <item>
@@ -111,15 +111,7 @@
             <height>0</height>
            </size>
           </property>
-          <layout class="QGridLayout" name="gridLayout">
-           <item row="0" column="0">
-            <widget class="QLabel" name="label_2">
-             <property name="text">
-              <string>一个图片</string>
-             </property>
-            </widget>
-           </item>
-          </layout>
+          <layout class="QGridLayout" name="cardPicLayout"/>
          </widget>
         </item>
         <item>

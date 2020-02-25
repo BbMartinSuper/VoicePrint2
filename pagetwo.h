@@ -12,9 +12,10 @@
 #include <QFile>
 #include <QDataStream>
 #include <QChart>
-
+#include <fftw3.h>
 #include <QtCharts/QChartView>
 #include <QtCharts/QLineSeries>
+//#include <qmath.h>
 
 namespace Ui {
 class PageTwo;
@@ -32,6 +33,7 @@ private:
     Ui::PageTwo *ui;
     QGridLayout *mainLayout;
     CardTag *cardFFT;
+    QLabel *picture;
 
 
 

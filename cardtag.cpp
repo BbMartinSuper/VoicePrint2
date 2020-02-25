@@ -28,7 +28,6 @@ CardTag::CardTag(QWidget *parent) : QWidget(parent)
     Shadow->setBlurRadius(15);
     Shadow->setOffset(0, 0);
     testWidget->setGraphicsEffect(Shadow);
-//    testWidget->setMinimumSize(this->width(), this->height());
     testWidget->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
 
     /*---------------------文字描述-----------------*/
@@ -70,4 +69,12 @@ void CardTag::resizeEvent(QResizeEvent *)
     emit currentSize(currentWidth, currentHeight);
     testWidget->setFixedSize(this->width()-20, this->height()-20);
 //    testWidget->setFixedSize(this->width(), this->height());
+}
+
+void CardTag::isTitleBarVisible(bool visible)
+{
+    if (visible==false) {
+        p_titleBar->hide();
+        p_titleLogo->hide();
+    }
 }

@@ -36,6 +36,9 @@ private:
     NavigationBar *nav;
 
     void resizeEvent(QResizeEvent*);
+
+signals:
+
 };
 
 #endif // MAINWINDOW_H

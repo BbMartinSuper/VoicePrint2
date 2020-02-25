@@ -41,10 +41,14 @@ HEADERS += \
         pageone.h \
         pagetwo.h \
         samplecount.h
+    fftw-3.3.5-dll64/fftw3.h
+
 
 FORMS += \
         mainwindow.ui \
         pagetwo.ui
+
+LIBS  +=  $$PWD/fftw-3.3.5-dll64/libfftw3-3.lib
 
 # Default rules for deployment.
 qnx: target.path = /tmp/$${TARGET}/bin

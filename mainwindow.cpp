@@ -134,8 +134,8 @@ MainWindow::MainWindow(QWidget *parent) :
 
 void MainWindow::resizeEvent(QResizeEvent *)
 {
-    qDebug() << "center：" << ui->center->size();
-    qDebug() << ui->center->size() * 0.85;
+//    qDebug() << "center：" << ui->center->size();
+//    qDebug() << ui->center->size() * 0.85;
 //    double wid = (double)ui->center->size();
     int rightWid = ui->center->width() * 0.86;
     bladePage->setFixedWidth(rightWid);
