@@ -6,6 +6,7 @@ MainWindow::MainWindow(QWidget *parent) :
     ui(new Ui::MainWindow)
 {
     ui->setupUi(this);
+//    this->setWindowFlag(Qt::FramelessWindowHint);
     ui->center->setStyleSheet("#center{background-color: white;}");
 
 
@@ -67,6 +68,10 @@ MainWindow::MainWindow(QWidget *parent) :
                              "QPushButton:hover{"
                              "background-color: #eb4f4f;"
                              "}");
+
+    connect(ui->minimize, SIGNAL(clicked(bool)), this, SLOT(onClicked()));
+    connect(ui->maximize, SIGNAL(clicked(bool)), this, SLOT(onClicked()));
+    connect(ui->close, SIGNAL(clicked(bool)), this, SLOT(onClicked()));
 
 
     /*------------------------底栏bottomBar----------------------*/
@@ -141,6 +146,77 @@ void MainWindow::resizeEvent(QResizeEvent *)
     bladePage->setFixedWidth(rightWid);
     int navWid = width() - rightWid - 10;
     nav->setWidth(navWid);
+}
+
+void MainWindow::mouseDoubleClickEvent(QMouseEvent *event)
+{
+    if (event->button() == Qt::LeftButton)
+    {
+        if(windowState() != Qt::WindowFullScreen)
+        {
+            setWindowState(Qt::WindowFullScreen);
+        }
+        else setWindowState(Qt::WindowNoState);
+    }
+}
+
+void MainWindow::mousePressEvent(QMouseEvent *event)
+{
+    if (event->button() == Qt::LeftButton && event->y()<ui->titleBar->height())
+    {
+        mouse_press = true;
+        pos = event->globalPos();
+    }
+}
+
+void MainWindow::mouseReleaseEvent(QMouseEvent *event)
+{
+    mouse_press = false;
+    event->ignore();
+
+}
+
+void MainWindow::mouseMoveEvent(QMouseEvent *event)
+{
+    if (mouse_press)
+    {
+        QPoint move_pos = event->globalPos() - pos;
+        // 移动窗体
+        window()->move(window()->pos() + move_pos);
+        pos = event->globalPos();
+    }
+    event->ignore();
+}
+
+void MainWindow::onClicked()
+{
+    QPushButton *pButton = qobject_cast<QPushButton*>(sender());
+    QWidget *pWindow = this->window();
+
+    if (pWindow->isTopLevel())
+    {
+        if(pButton == ui->minimize)
+        {
+            pWindow->showMinimized();
+        }
+        else if (pButton == ui->maximize)
+        {
+            if (isWinMax==false)
+            {
+                pWindow->showMaximized();
+                isWinMax = true;
+            }
+            else
+            {
+                pWindow->showNormal();
+                isWinMax = false;
+            }
+        }
+        else if (pButton == ui->close)
+        {
+            pWindow->close();
+        }
+    }
 }
 
 MainWindow::~MainWindow()

@@ -14,6 +14,7 @@
 #include "navigationbar.h"
 #include "pageone.h"
 #include "pagetwo.h"
+#include <QMouseEvent>
 
 
 namespace Ui {
@@ -28,6 +29,15 @@ public:
     explicit MainWindow(QWidget *parent = nullptr);
     ~MainWindow();
 
+protected:
+    void mouseDoubleClickEvent(QMouseEvent *event);
+    void mousePressEvent(QMouseEvent *event);
+    void mouseReleaseEvent(QMouseEvent *event);
+    void mouseMoveEvent(QMouseEvent *event);
+
+private slots:
+    void onClicked();
+
 private:
     Ui::MainWindow *ui;
     int logoFontId;
@@ -35,6 +45,9 @@ private:
     PageTwo *bladePage;
     NavigationBar *nav;
 
+    bool isWinMax=false;
+    bool mouse_press;
+    QPoint pos;
     void resizeEvent(QResizeEvent*);
 
 signals:

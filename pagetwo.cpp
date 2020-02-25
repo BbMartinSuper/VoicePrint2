@@ -185,7 +185,7 @@ void PageTwo::resizeEvent(QResizeEvent *)
     qDebug()<< "pageTwo：" << size();
     /*图片的自适应*/
     int wid = width()*0.88*0.52;
-    int hei = wid*285/743;
+    int hei = wid*261/743;
 
     qDebug()<< "预计设定PageTwo：" << wid << hei;
     picture->setFixedSize(wid, hei);

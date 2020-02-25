@@ -91,7 +91,7 @@
        </layout>
       </item>
       <item>
-       <layout class="QVBoxLayout" name="right" stretch="3,4">
+       <layout class="QVBoxLayout" name="right" stretch="3,5">
         <item>
          <widget class="CardTag" name="cardPic" native="true">
           <property name="sizePolicy">
