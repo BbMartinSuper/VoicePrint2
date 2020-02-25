@@ -16,6 +16,7 @@
 #include <QtCharts/QChartView>
 #include <QtCharts/QLineSeries>
 #include <qmath.h>
+#include <QValueAxis>
 
 namespace Ui {
 class PageTwo;

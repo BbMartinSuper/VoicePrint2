@@ -39,7 +39,7 @@
      </property>
      <layout class="QHBoxLayout" name="detailLayout" stretch="6,5">
       <item>
-       <layout class="QVBoxLayout" name="left">
+       <layout class="QVBoxLayout" name="left" stretch="7,5">
         <item>
          <layout class="QHBoxLayout" name="leftTop">
           <item>
@@ -50,12 +50,7 @@
               <verstretch>0</verstretch>
              </sizepolicy>
             </property>
-            <property name="minimumSize">
-             <size>
-              <width>0</width>
-              <height>0</height>
-             </size>
-            </property>
+            <layout class="QHBoxLayout" name="cardFFTLayout"/>
            </widget>
           </item>
           <item>

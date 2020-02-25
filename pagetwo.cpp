@@ -35,21 +35,60 @@ PageTwo::PageTwo(QWidget *parent) :
         in[i][1] = 0.0;
     }
     p = fftw_plan_dft_1d(N, in, out, FFTW_FORWARD, FFTW_ESTIMATE);
-    qDebug() << mydata.size();
     fftw_execute(p); /* repeat as needed*/
+    double maxFFT=0;
     for(j = 0;j < N; j++)
     {
-        fftData.append(sqrt(out[j][0]*out[j][0] + out[j][1]*out[j][1]));
+        double real = out[j][0] /100;
+        double img = out[j][1] /100;
+        double temp = sqrt(real*real + img*img);
+        fftData.append(temp);
+        if (maxFFT<temp) maxFFT=temp;
     }
-    qDebug() <<fftData.size();
+    qDebug()<<"fft的最大值：" << maxFFT;
     fftw_destroy_plan(p);
     fftw_free(in);
     fftw_free(out);
 
 
+    /*画图*/
+    QLineSeries *fftSeries = new QLineSeries();
+    fftSeries->setUseOpenGL(true);
+    for (int i=0; i<fftData.size()/20; i++)
+    {
+        *fftSeries << QPointF((double)i*44100/N, fftData[i]/maxFFT);
+    }
+    QChart *fftChart = new QChart();
+    fftChart->legend()->hide();
+    fftChart->setBackgroundVisible(false);
+    fftChart->addSeries(fftSeries);
 
+    /*设置X坐标轴*/
+    QValueAxis *fftAxisX = new QValueAxis;
+    fftAxisX->setRange(0, 44100/20);    //设置范围
+    fftAxisX->setLabelFormat("%u");   //设置刻度的格式
+    fftAxisX->setGridLineVisible(false);
+    fftAxisX->setLabelsFont(QFont("黑体", 7));   //网格线可见
+//    axisX->setTickCount();       //设置多少格
+//    axisX->setMinorTickCount(1);   //设置每格小刻度线的数目
+    fftChart->setAxisX(fftAxisX);     //为chart设置X轴,并把轴附加到series线上
 
+    /*设置Y坐标轴*/
+    QValueAxis *fftAxisY = new QValueAxis;
+    fftAxisY->setRange(0, 1);
+    fftAxisY->setLabelFormat("%.1f");
+    fftAxisY->setLabelsFont(QFont("黑体", 7));
+    fftAxisY->setTickCount(3);
+    fftAxisY->setMinorTickCount(2);
+    fftChart->addAxis(fftAxisY, Qt::AlignLeft);
 
+    //    fftChart->createDefaultAxes();
+
+    QChartView *fftChartView = new QChartView(fftChart);
+    fftChartView->setRenderHint(QPainter::Antialiasing);
+    ui->cardFFTLayout->addWidget(fftChartView, Qt::AlignBottom);
+    ui->cardFFTLayout->setContentsMargins(0, 40, 0, 0);
+    ui->cardFFT->setStyleSheet("background-color: rgba(255,255,255,0)");
 
 
 
@@ -64,21 +103,18 @@ PageTwo::PageTwo(QWidget *parent) :
     ui->cardTime->setMiniSize(555-5, 250-22); // 初始化大小
 
     QLineSeries *series = new QLineSeries();
-
     series->setUseOpenGL(true);  // 开了OpenGL就不卡啦！
-    QPen linePen;
-    linePen.setBrush(QColor("#4EA0EA"));
-    linePen.setWidth(2);
-    series->setPen(linePen);
+    //    QPen linePen;
+    //    linePen.setBrush(QColor("#4EA0EA"));
+    //    linePen.setWidth(2);
+    //    series->setPen(linePen);
+//    series->setColor(QColor("#EE769A"));
     for (int i=0; i<mydata.size(); i++)
     {
         *series << QPointF(i, mydata[i]);
     }
-
-
     QChart *chart = new QChart();
     chart->legend()->hide();
-    chart->setTheme(QChart::ChartThemeLight);
     chart->setBackgroundVisible(false);
     chart->addSeries(series);
     //    chart->createDefaultAxes();
@@ -86,10 +122,30 @@ PageTwo::PageTwo(QWidget *parent) :
     //    chart->axis()->labelsVisible(false);
     //    chart->setTitle("Simple line chart example");
 
+    /*设置Y坐标*/
+    QValueAxis *timeAxisY = new QValueAxis;
+    timeAxisY->setRange(-1, 1);
+    timeAxisY->setLabelFormat("%.1f");
+    timeAxisY->setLabelsFont(QFont("黑体", 7));
+    timeAxisY->setTickCount(3);
+    timeAxisY->setMinorTickCount(1);
+//    chart->setAxisY(timeAxisY);
+    chart->addAxis(timeAxisY, Qt::AlignLeft);
+
+    /*设置X坐标*/
+    QValueAxis *timeAxisX = new QValueAxis;
+    timeAxisX->setRange(0,11);
+    timeAxisX->setLabelFormat("%u");
+    timeAxisX->setLabelsFont(QFont("黑体", 7));
+//    timeAxisX->setMinorTickCount(1);
+    timeAxisX->setGridLineVisible(false);
+    chart->addAxis(timeAxisX, Qt::AlignBottom);
+
+
     QChartView *chartView = new QChartView(chart);
     chartView->setRenderHint(QPainter::Antialiasing);
     ui->cardTimeLayout->addWidget(chartView, Qt::AlignBottom);
-    ui->cardTimeLayout->setContentsMargins(20, 50, 20, 0);
+    ui->cardTimeLayout->setContentsMargins(0, 50, 0, 0);
     ui->cardTime->setStyleSheet("background-color: rgba(255,255,255,0)"); // 将丑陋的背景灰色去掉
 
 
