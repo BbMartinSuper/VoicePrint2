@@ -7,7 +7,7 @@ SampleCount::SampleCount(QWidget *parent) : QWidget(parent)
     layout->addWidget(canvas);
 //    this->setContentsMargins(0,0,0,0);
 
-    this->setFixedSize(350, 130);
+//    this->setFixedSize(350, 130);
 
     /*设置字体*/
     titleFont.setFamily("微软雅黑");

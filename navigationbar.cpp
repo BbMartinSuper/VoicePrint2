@@ -7,7 +7,7 @@ NavigationBar::NavigationBar(QWidget *parent) : QWidget(parent)
     backgroundColor = "#F0F0F0"; //f0f0f0
     selectedColor = "#4EA0EA"; //4ea0ea
     rowHeight = 42;
-    currentIndex = 1;  // 默认最开始显示的页面index
+    currentIndex = 0;  // 默认最开始显示的页面index
     lastIndex = currentIndex;
 
     /**设置字体**/

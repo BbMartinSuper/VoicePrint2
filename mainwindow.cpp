@@ -6,7 +6,7 @@ MainWindow::MainWindow(QWidget *parent) :
     ui(new Ui::MainWindow)
 {
     ui->setupUi(this);
-    this->setWindowFlag(Qt::FramelessWindowHint);
+//    this->setWindowFlag(Qt::FramelessWindowHint);
     ui->center->setStyleSheet("#center{background-color: white;}");
 
 
@@ -96,7 +96,7 @@ MainWindow::MainWindow(QWidget *parent) :
     nav->addItem({"轴承", "未知分类"});
     nav->addItem({"金刚石顶锤", "未知分类"});
     ui->centerLayout->setAlignment(Qt::AlignLeft);
-    ui->centerLayout->addWidget(nav, 1, Qt::AlignLeft);
+    ui->centerLayout->addWidget(nav,  Qt::AlignLeft);
 
 
     /*---------------------------实现导航栏切换功能------------------------------*/
@@ -106,16 +106,16 @@ MainWindow::MainWindow(QWidget *parent) :
     /*新建【风电机组】页面*/
     homeWT = new PageOne;
     homeWT->setSizePolicy(QSizePolicy::Expanding,QSizePolicy::Expanding);
-    ui->centerLayout->addWidget(homeWT, 0, Qt::AlignLeft);
-    homeWT->hide();
+    ui->centerLayout->addWidget(homeWT,  Qt::AlignLeft);
+//    homeWT->hide();
 
     /*新建【风机叶片】页面*/
     bladePage = new PageTwo;
     bladePage->setSizePolicy(QSizePolicy::Expanding,QSizePolicy::Expanding);
-    bladePage->setFixedWidth(1200);
-    ui->centerLayout->addWidget(bladePage, 0, Qt::AlignLeft);
-//    ui->centerLayout->setSpacing(20);
-//    bladePage->hide();
+//    bladePage->setFixedWidth(1200);
+    ui->centerLayout->addWidget(bladePage,  Qt::AlignLeft);
+    ui->centerLayout->setSpacing(20);
+    bladePage->hide();
 
     /*切换*/
     connect(nav, &NavigationBar::currentItemChanged, this, [=](QString &item){
@@ -129,7 +129,7 @@ MainWindow::MainWindow(QWidget *parent) :
         if (item=="风机叶片") {
             homeWT->hide();
             bladePage->show();
-            ui->centerLayout->setSpacing(0);
+            ui->centerLayout->setSpacing(10);
         }
 
     });

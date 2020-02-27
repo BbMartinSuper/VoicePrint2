@@ -170,7 +170,7 @@ PageTwo::PageTwo(QWidget *parent) :
 
     mplayer->setMedia(QUrl::fromLocalFile("D:\\Code\\QT\\VoicePrint\\image\\music\\test.wav"));
     mplayer->setVolume(30);
-    mplayer->play();
+//    mplayer->play();
 
 
 }

@@ -26,6 +26,7 @@ public:
 
 protected:
     void paintEvent(QPaintEvent *);
+    void resizeEvent(QResizeEvent *);
 
 
 private:
@@ -36,7 +37,12 @@ private:
     QLabel *p_titleBar;
     QLabel *p_titleLogo;
 
-    void countBox(QString logo, QString title, QString color, int all,
+    QWidget *bladeCard;
+    QWidget *pitchCard;
+    QWidget *yawCard;
+    QWidget *gearCard;
+
+    void countBox(QWidget *testWiget, QString logo, QString title, QString color, int all,
                   int normal, int row, int col);
 
 signals:
