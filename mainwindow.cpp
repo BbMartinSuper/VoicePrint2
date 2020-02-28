@@ -150,7 +150,7 @@ void MainWindow::resizeEvent(QResizeEvent *)
 
 void MainWindow::mouseDoubleClickEvent(QMouseEvent *event)
 {
-    if (event->button() == Qt::LeftButton)
+    if (event->button() == Qt::LeftButton && event->y()<ui->titleBar->height())
     {
         if(windowState() != Qt::WindowFullScreen)
         {

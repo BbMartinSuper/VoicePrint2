@@ -23,6 +23,7 @@ public:
 
 protected:
     void paintEvent(QPaintEvent*);
+    void resizeEvent(QResizeEvent *);
 
 private:
     QWidget *canvas;
@@ -36,6 +37,8 @@ private:
     int normalCount;
     QString typeColor;
     QString logoPath;
+    int marginTop;
+    int marginLeft;
 
 
     double length;
