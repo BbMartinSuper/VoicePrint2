@@ -14,6 +14,7 @@
 #include "navigationbar.h"
 #include "pageone.h"
 #include "pagetwo.h"
+#include "pagehome.h"
 #include <QMouseEvent>
 
 
@@ -41,7 +42,7 @@ private slots:
 private:
     Ui::MainWindow *ui;
     int logoFontId;
-    PageOne *homeWT;
+    PageHome *homeWT;
     PageTwo *bladePage;
     NavigationBar *nav;
 

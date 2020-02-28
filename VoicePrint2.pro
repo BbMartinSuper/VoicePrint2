@@ -30,6 +30,7 @@ SOURCES += \
         main.cpp \
         mainwindow.cpp \
         navigationbar.cpp \
+        pagehome.cpp \
         pageone.cpp \
         pagetwo.cpp \
         samplecount.cpp
@@ -38,6 +39,7 @@ HEADERS += \
         cardtag.h \
         mainwindow.h \
         navigationbar.h \
+        pagehome.h \
         pageone.h \
         pagetwo.h \
         samplecount.h
@@ -46,6 +48,7 @@ HEADERS += \
 
 FORMS += \
         mainwindow.ui \
+        pagehome.ui \
         pagetwo.ui
 
 LIBS  +=  $$PWD/fftw-3.3.5-dll64/libfftw3-3.lib

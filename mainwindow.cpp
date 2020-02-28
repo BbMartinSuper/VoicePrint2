@@ -6,7 +6,7 @@ MainWindow::MainWindow(QWidget *parent) :
     ui(new Ui::MainWindow)
 {
     ui->setupUi(this);
-//    this->setWindowFlag(Qt::FramelessWindowHint);
+    this->setWindowFlag(Qt::FramelessWindowHint);
     ui->center->setStyleSheet("#center{background-color: white;}");
 
 
@@ -104,7 +104,7 @@ MainWindow::MainWindow(QWidget *parent) :
     ui->center->setMinimumSize(1366, 648);
     ui->center->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
     /*新建【风电机组】页面*/
-    homeWT = new PageOne;
+    homeWT = new PageHome;
     homeWT->setSizePolicy(QSizePolicy::Expanding,QSizePolicy::Expanding);
     ui->centerLayout->addWidget(homeWT,  Qt::AlignLeft);
 //    homeWT->hide();
