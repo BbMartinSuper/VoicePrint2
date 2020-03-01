@@ -72,18 +72,20 @@ PageTwo::PageTwo(QWidget *parent) :
     ui->cardTimeFre->setTitle("时频图");
     ui->cardTimeFre->setMiniSize(270-5, 245-20);
 
-    QImage image(200, 200, QImage::Format_ARGB32);
-    image.fill(QColor("#EF80A2"));//ef80a2
-    for (int i = 0; i < 200; ++i) {
-        image.setPixel(i,100,qRgb(255,255,255));
-    }
+    QImage image;
+    //    QImage image(200, 200, QImage::Format_ARGB32);
+    //    image.fill(QColor("#EF80A2"));//ef80a2
+    //    for (int i = 0; i < 200; ++i) {
+    //        image.setPixel(i,100,qRgb(255,255,255));
+    //    }
+    drawSpecgram(image, initdata);
     QLabel *specgram = new QLabel;
     QPixmap *pixmap=new QPixmap();
     pixmap->convertFromImage(image);
     ui->cardTimeFreLayout->addWidget(specgram);
     ui->cardTimeFreLayout->setAlignment(Qt::AlignCenter);
     specgram->setPixmap(*pixmap);
-    specgram->setFixedSize(200,150);
+    specgram->setFixedSize(300,250);
     specgram->setScaledContents(true);
     specgram->setContentsMargins(20, 50, 20, 10);
 
@@ -400,23 +402,26 @@ void PageTwo::myfft(QList<double> &data, QList<double> &fft)
     }
     p = fftw_plan_dft_1d(N, in, out, FFTW_FORWARD, FFTW_ESTIMATE);
     fftw_execute(p); /* repeat as needed*/
-    double maxFFT=0;
+    double maxFFT=DBL_MIN;
+    double minFFT=DBL_MAX;
     for(j = 0;j < N; j++)
     {
-        double real = out[j][0] /100;
-        double img = out[j][1] /100;
+        double real = out[j][0];
+        double img = out[j][1];
         double temp = sqrt(real*real + img*img);
         temp = 10 * log10(temp); //转换为dB
         fft.append(temp);
         if (maxFFT<temp) maxFFT=temp;
+        if (minFFT>temp) minFFT=temp;
     }
+//    qDebug()<<"max:"<<maxFFT<<"，min:"<<minFFT;
     fftw_destroy_plan(p);
     fftw_free(in);
     fftw_free(out);
 }
 
 
-void PageTwo::drawSpecgram(QImage image, QList<qint16> &data)
+void PageTwo::drawSpecgram(QImage &image, QList<qint16> &data)
 {
     //    image.setPixel(i,100,qRgb(255,255,255));
     int dataLength_ = data.size();
@@ -424,6 +429,15 @@ void PageTwo::drawSpecgram(QImage image, QList<qint16> &data)
     int overlap_ = 2205;
     int stepWidth_ = nfft_ - overlap_;
     int numFrame_ = (dataLength_- nfft_ + stepWidth_) / stepWidth_;
+    int imageHeight = 1000;
+    int imageWeight = numFrame_;
+    qDebug() << numFrame_;
+
+//    QImage newImage(numFrame_, imageHeight, QImage::Format_ARGB32);
+//    newImage.fill(QColor("#EF80A2"));//ef80a2
+//    image = newImage;
+    image = QImage(imageWeight, imageHeight, QImage::Format_ARGB32);
+    image.fill(QColor("#EF80A2"));
 
     /*构造汉明窗*/
     QList<double> hanmming;
@@ -449,8 +463,48 @@ void PageTwo::drawSpecgram(QImage image, QList<qint16> &data)
         QList<double> dataFrameFFT;
         myfft(dataFrame, dataFrameFFT);
 
+        /*将点导入image中*/
+        for (int k=0; k<imageHeight; ++k) {
+            QRgb color;
+            int value = (int)dataFrameFFT[k];
+            myColorMap(value, color);
+            image.setPixel(i, imageHeight-k, color);
 
+        }
     }
+}
 
 
+void PageTwo::myColorMap(int &value, QRgb &rgb)
+{
+    double m_minBound = 0;
+    double m_maxBound = 100;
+    const double vii = (value-m_minBound)/(m_maxBound-m_minBound);
+    int red = 0,green = 0,blue = 0;
+    if (vii>=0 && vii<0.25)
+        blue = vii/0.25*255;
+    else if (vii>=0.25 && vii<0.5 )
+    {
+        blue = (0.5-vii)/0.25*255;
+        red =  (vii-0.25)/0.25*255;
+    }
+    else if (vii>=0.5 && vii<0.75 )
+    {
+        red =  255;
+        green = (vii-0.5)/0.25*255;
+    }
+    else if (vii>=0.75 && vii<1)
+    {
+        red = 255;
+        green = 255;
+        blue =  (vii-0.75)/0.25*255;
+    }
+    else if (vii>=1)
+    {
+        red = 255, blue = 255, green = 255;
+    }
+    rgb = qRgb(red, green, blue);
+//    qDebug()<<"R："<<red;
+//    qDebug()<<"G："<<green;
+//    qDebug()<<"B："<<blue;
 }

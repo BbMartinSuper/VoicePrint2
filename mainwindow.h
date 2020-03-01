@@ -16,6 +16,7 @@
 #include "pagetwo.h"
 #include "pagehome.h"
 #include <QMouseEvent>
+#include <QGraphicsDropShadowEffect>
 
 
 namespace Ui {
@@ -45,6 +46,7 @@ private:
     PageHome *homeWT;
     PageTwo *bladePage;
     NavigationBar *nav;
+
 
     bool isWinMax=false;
     bool mouse_press;

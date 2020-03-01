@@ -21,6 +21,8 @@
 #include <QMimeData>
 #include <QImage>
 #include <QPixmap>
+#include <QRgb>
+#include <float.h>
 
 namespace Ui {
 class PageTwo;
@@ -52,7 +54,8 @@ private:
     void ReadWav (const QString fileName, QList<qint16> &data);
     void myfft(QList<qint16> &data, QList<double> &fft);
     void myfft(QList<double> &data, QList<double> &fft);
-    void drawSpecgram(QImage image, QList<qint16> &data);
+    void drawSpecgram(QImage &image, QList<qint16> &data);
+    void myColorMap(int &value, QRgb &rgb);
 
 signals:
     void dropfile(QString filename);
