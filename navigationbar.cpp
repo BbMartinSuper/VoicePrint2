@@ -165,7 +165,7 @@ void NavigationBar::mousePressEvent(QMouseEvent *e)
     }
 
 
-    qDebug() << currentItem << "的父节点状态：" << isUnfold[currentItem];
+//    qDebug() << currentItem << "的父节点状态：" << isUnfold[currentItem];
     lastIndex = currentIndex;
     if (currentItem!="empty") update();
 }

@@ -19,6 +19,8 @@
 #include <QValueAxis>
 #include <QDragEnterEvent>
 #include <QMimeData>
+#include <QImage>
+#include <QPixmap>
 
 namespace Ui {
 class PageTwo;
@@ -49,6 +51,8 @@ private:
     void resizeEvent(QResizeEvent *);
     void ReadWav (const QString fileName, QList<qint16> &data);
     void myfft(QList<qint16> &data, QList<double> &fft);
+    void myfft(QList<double> &data, QList<double> &fft);
+    void drawSpecgram(QImage image, QList<qint16> &data);
 
 signals:
     void dropfile(QString filename);

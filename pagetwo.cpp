@@ -72,6 +72,22 @@ PageTwo::PageTwo(QWidget *parent) :
     ui->cardTimeFre->setTitle("时频图");
     ui->cardTimeFre->setMiniSize(270-5, 245-20);
 
+    QImage image(200, 200, QImage::Format_ARGB32);
+    image.fill(QColor("#EF80A2"));//ef80a2
+    for (int i = 0; i < 200; ++i) {
+        image.setPixel(i,100,qRgb(255,255,255));
+    }
+    QLabel *specgram = new QLabel;
+    QPixmap *pixmap=new QPixmap();
+    pixmap->convertFromImage(image);
+    ui->cardTimeFreLayout->addWidget(specgram);
+    ui->cardTimeFreLayout->setAlignment(Qt::AlignCenter);
+    specgram->setPixmap(*pixmap);
+    specgram->setFixedSize(200,150);
+    specgram->setScaledContents(true);
+    specgram->setContentsMargins(20, 50, 20, 10);
+
+
     /**********----------------------时域波形-----------------------**********/
 
     ui->cardTime->setTitle("时域波形");
@@ -170,7 +186,7 @@ PageTwo::PageTwo(QWidget *parent) :
 
     mplayer->setMedia(QUrl::fromLocalFile("D:\\Code\\QT\\VoicePrint\\image\\music\\test.wav"));
     mplayer->setVolume(30);
-//    mplayer->play();
+    //    mplayer->play();
 
 
 }
@@ -319,7 +335,7 @@ void PageTwo::ReadWav (const QString fileName, QList<qint16> &data)
             }
         }
         ++samples;
-//        qDebug() << "Readed " << samples << " samples...";
+        //        qDebug() << "Readed " << samples << " samples...";
         wavFile.close();
     }
 }
@@ -359,9 +375,82 @@ void PageTwo::myfft(QList<qint16> &data, QList<double> &fft)
         fft.append(temp);
         if (maxFFT<temp) maxFFT=temp;
     }
-//    qDebug()<<"fft的最大值：" << maxFFT;
     fftw_destroy_plan(p);
     fftw_free(in);
     fftw_free(out);
+
+}
+
+
+void PageTwo::myfft(QList<double> &data, QList<double> &fft)
+{
+    fft.clear();
+    int len = data.size();
+    fftw_complex *out, *in;
+    fftw_plan p;
+    int N= len;
+    int i;
+    int j;
+    in = (fftw_complex*) fftw_malloc(sizeof(fftw_complex) * N);
+    out = (fftw_complex*) fftw_malloc(sizeof(fftw_complex) * N);
+    for( i=0; i < N; i++)
+    {
+        in[i][0] = data[i];
+        in[i][1] = 0.0;
+    }
+    p = fftw_plan_dft_1d(N, in, out, FFTW_FORWARD, FFTW_ESTIMATE);
+    fftw_execute(p); /* repeat as needed*/
+    double maxFFT=0;
+    for(j = 0;j < N; j++)
+    {
+        double real = out[j][0] /100;
+        double img = out[j][1] /100;
+        double temp = sqrt(real*real + img*img);
+        temp = 10 * log10(temp); //转换为dB
+        fft.append(temp);
+        if (maxFFT<temp) maxFFT=temp;
+    }
+    fftw_destroy_plan(p);
+    fftw_free(in);
+    fftw_free(out);
+}
+
+
+void PageTwo::drawSpecgram(QImage image, QList<qint16> &data)
+{
+    //    image.setPixel(i,100,qRgb(255,255,255));
+    int dataLength_ = data.size();
+    int nfft_ = 4410;
+    int overlap_ = 2205;
+    int stepWidth_ = nfft_ - overlap_;
+    int numFrame_ = (dataLength_- nfft_ + stepWidth_) / stepWidth_;
+
+    /*构造汉明窗*/
+    QList<double> hanmming;
+    hanmming.clear();
+    for (int i = 0; i < nfft_; ++i) {
+        double a = 0.46;
+        double temp = (1-a) - a*cos(2*3.1415926*i/(nfft_-1));
+        hanmming.insert(i, temp);
+    }
+
+    /*对每帧做处理*/
+    for (int i=0; i<numFrame_;++i) {
+        int startIndex = i * stepWidth_;
+        QList<double> dataFrame;
+        dataFrame.clear();
+
+        /*对单独一帧的每个点乘以汉明窗*/
+        for (int k=0; k<nfft_; ++k) {
+            dataFrame << data[startIndex+k]*hanmming[i];
+        }
+
+        /*对单独一帧做FFT*/
+        QList<double> dataFrameFFT;
+        myfft(dataFrame, dataFrameFFT);
+
+
+    }
+
 
 }

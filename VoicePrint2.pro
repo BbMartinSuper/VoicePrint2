@@ -31,7 +31,6 @@ SOURCES += \
         mainwindow.cpp \
         navigationbar.cpp \
         pagehome.cpp \
-        pageone.cpp \
         pagetwo.cpp \
         samplecount.cpp
 
@@ -40,7 +39,6 @@ HEADERS += \
         mainwindow.h \
         navigationbar.h \
         pagehome.h \
-        pageone.h \
         pagetwo.h \
         samplecount.h
     fftw-3.3.5-dll64/fftw3.h
