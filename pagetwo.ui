@@ -191,7 +191,7 @@
          <item>
           <widget class="QPushButton" name="btnPlay">
            <property name="text">
-            <string>PushButton</string>
+            <string>播放键</string>
            </property>
            <property name="checkable">
             <bool>true</bool>
@@ -201,7 +201,7 @@
          <item>
           <widget class="QPushButton" name="testBottom">
            <property name="text">
-            <string>PushButton</string>
+            <string>测试按钮</string>
            </property>
           </widget>
          </item>

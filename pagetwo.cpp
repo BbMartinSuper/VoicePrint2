@@ -20,7 +20,7 @@ PageTwo::PageTwo(QWidget *parent) :
     ui->cardFFT->setTitle("FFT");
     ui->cardFFT->setMiniSize(270-5, 245-20); // 初始化大小
 
-//    int N = initdata.size();
+    //    int N = initdata.size();
     QList<double> fftData;
     myfft(initdata, fftData);
 
@@ -132,39 +132,6 @@ PageTwo::PageTwo(QWidget *parent) :
     ui->cardTime->setStyleSheet("background-color: rgba(255,255,255,0)"); // 将丑陋的背景灰色去掉
 
 
-    /*----------------------------拉拽文件进来后----------------------------*/
-    connect(this, &PageTwo::dropfile, this, [=](QString filename){
-        /*重画FFT*/
-        QList<qint16> rawdata;
-        ReadWav(filename, rawdata);
-        QList<double> fftdata;
-        myfft(rawdata, fftdata);
-        fftChart->removeSeries(fftSeries);
-        fftSeries->clear();
-        if (fftChart->series().isEmpty()){
-            for (int i=0; i<fftdata.size()/20; i++)
-            {
-                *fftSeries << QPointF(i, fftdata[i]);
-            }
-        }
-        fftChart->addSeries(fftSeries);
-        fftChart->resize(fftChart->size()+QSize(1, 1));
-        fftChart->resize(fftChart->size()-QSize(1, 1));
-        qDebug() << "rawdata：" << rawdata.size()/20;
-        /*重画时频图*/
-        chart->removeSeries(series);
-        series->clear();
-        for (int i=0; i<initdata.size(); i++)
-        {
-            *series << QPointF(i, rawdata[i]);
-        }
-        chartView->resize(chartView->size()+QSize(1, 1));
-        chartView->resize(chartView->size()-QSize(1, 1));
-        chart->addSeries(series);
-
-
-    });
-
 
 
     /**********----------------------图片-----------------------**********/
@@ -193,24 +160,28 @@ PageTwo::PageTwo(QWidget *parent) :
     //    mplayer->setMedia(QUrl::fromLocalFile("..\\VoicePrint\\image\\music\\test.mp3"));
 
     mplayer->setMedia(QUrl::fromLocalFile("D:\\Code\\QT\\VoicePrint\\image\\music\\test.wav"));
-    mplayer->setVolume(30);
-
+    //    mplayer->setMedia(QUrl::fromLocalFile(voiceUrl));
+    mplayer->setVolume(100);
     currentSeconds = 0;
 
     /*播放键*/
     connect(ui->btnPlay, &QPushButton::clicked, this, [=](bool isPlay){
         qDebug()<<mplayer->duration();
-
+        int sliderLength = (int)mplayer->duration();
         /*设置滑块长度*/
-        ui->playerSlider->setMaximum(mplayer->duration()/1000);
+        ui->playerSlider->setRange(0, sliderLength);
         if (isPlay==true)
         {
             mplayer->play(); // 第一次按下都是true；音乐开始播放
-            timer->start(1000);
+            ui->btnPlay->setText("暂停");
+            timer->start(100);
+            mplayer->isSeekable()
+
         }
         else {
             mplayer->pause();
             timer->stop();
+            ui->btnPlay->setText("播放");
         }
     });
 
@@ -221,7 +192,8 @@ PageTwo::PageTwo(QWidget *parent) :
 
     /*定时器，进度条随音乐播放往后挪*/
     connect(timer, &QTimer::timeout, ui->playerSlider, [=]{
-        currentSeconds += 1;
+        //        qDebug()<<mplayer->mediaStatus();
+        currentSeconds += 100;
         ui->playerSlider->setValue(currentSeconds);
     });
 
@@ -230,11 +202,50 @@ PageTwo::PageTwo(QWidget *parent) :
     connect(ui->playerSlider, &QSlider::sliderReleased, this, [=]{
         int sliderCurrentPosition = ui->playerSlider->value();
         currentSeconds = sliderCurrentPosition;
-        mplayer->setPosition(sliderCurrentPosition*1000);
+        mplayer->setPosition(sliderCurrentPosition);
     });
 
-//    connect(ui->playerSlider, &QSlider::sliderPosition)
 
+    /*----------------------------拉拽文件进来后----------------------------*/
+    connect(this, &PageTwo::dropfile, this, [=](QString filename){
+        /*------重画FFT-------*/
+        QList<qint16> rawdata;
+        ReadWav(filename, rawdata);
+        QList<double> fftdata;
+        myfft(rawdata, fftdata);
+        fftChart->removeSeries(fftSeries);
+        fftSeries->clear();
+        if (fftChart->series().isEmpty()){
+            for (int i=0; i<fftdata.size()/20; i++)
+            {
+                *fftSeries << QPointF(i, fftdata[i]);
+            }
+        }
+        fftChart->addSeries(fftSeries);
+        fftChart->resize(fftChart->size()+QSize(1, 1));
+        fftChart->resize(fftChart->size()-QSize(1, 1));
+        qDebug() << "rawdata：" << rawdata.size()/20;
+        /*--------重画时频图--------*/
+        chart->removeSeries(series);
+        series->clear();
+        for (int i=0; i<initdata.size(); i++)
+        {
+            *series << QPointF(i, rawdata[i]);
+        }
+        chartView->resize(chartView->size()+QSize(1, 1));
+        chartView->resize(chartView->size()-QSize(1, 1));
+        chart->addSeries(series);
+
+        /*---------重置播放列表---------*/
+        mplayer->setMedia(QUrl::fromLocalFile(filename));
+        mplayer->pause();
+        mplayer->setVolume(100);
+        timer->stop();
+        ui->btnPlay->setText("播放");
+        currentSeconds=0;
+        ui->playerSlider->setValue(0);
+
+    });
 
 }
 
@@ -459,7 +470,7 @@ void PageTwo::myfft(QList<double> &data, QList<double> &fft)
         if (maxFFT<temp) maxFFT=temp;
         if (minFFT>temp) minFFT=temp;
     }
-//    qDebug()<<"max:"<<maxFFT<<"，min:"<<minFFT;
+    //    qDebug()<<"max:"<<maxFFT<<"，min:"<<minFFT;
     fftw_destroy_plan(p);
     fftw_free(in);
     fftw_free(out);
@@ -478,9 +489,9 @@ void PageTwo::drawSpecgram(QImage &image, QList<qint16> &data)
     int imageWeight = numFrame_;
     qDebug() << numFrame_;
 
-//    QImage newImage(numFrame_, imageHeight, QImage::Format_ARGB32);
-//    newImage.fill(QColor("#EF80A2"));//ef80a2
-//    image = newImage;
+    //    QImage newImage(numFrame_, imageHeight, QImage::Format_ARGB32);
+    //    newImage.fill(QColor("#EF80A2"));//ef80a2
+    //    image = newImage;
     image = QImage(imageWeight, imageHeight, QImage::Format_ARGB32);
     image.fill(QColor("#EF80A2"));
 
@@ -549,7 +560,7 @@ void PageTwo::myColorMap(int &value, QRgb &rgb)
         red = 255, blue = 255, green = 255;
     }
     rgb = qRgb(red, green, blue);
-//    qDebug()<<"R："<<red;
-//    qDebug()<<"G："<<green;
-//    qDebug()<<"B："<<blue;
+    //    qDebug()<<"R："<<red;
+    //    qDebug()<<"G："<<green;
+    //    qDebug()<<"B："<<blue;
 }
