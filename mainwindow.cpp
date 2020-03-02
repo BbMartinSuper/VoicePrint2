@@ -9,11 +9,11 @@ MainWindow::MainWindow(QWidget *parent) :
     this->setWindowFlag(Qt::FramelessWindowHint);
     ui->center->setStyleSheet("#center{background-color: white;}");
 
-//    QGraphicsDropShadowEffect *Shadow = new QGraphicsDropShadowEffect(this);
-//    Shadow->setColor(QColor("#000000"));
-//    Shadow->setBlurRadius(20);
-//    Shadow->setOffset(10, 10);
-//    this->setGraphicsEffect(Shadow);
+    QGraphicsDropShadowEffect *Shadow = new QGraphicsDropShadowEffect(this);
+    Shadow->setColor(QColor("#000000"));
+    Shadow->setBlurRadius(20);
+    Shadow->setOffset(10, 10);
+    this->setGraphicsEffect(Shadow);
 
 
 

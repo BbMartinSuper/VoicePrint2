@@ -20,7 +20,7 @@ PageTwo::PageTwo(QWidget *parent) :
     ui->cardFFT->setTitle("FFT");
     ui->cardFFT->setMiniSize(270-5, 245-20); // 初始化大小
 
-    int N = initdata.size();
+//    int N = initdata.size();
     QList<double> fftData;
     myfft(initdata, fftData);
 
@@ -85,7 +85,7 @@ PageTwo::PageTwo(QWidget *parent) :
     ui->cardTimeFreLayout->addWidget(specgram);
     ui->cardTimeFreLayout->setAlignment(Qt::AlignCenter);
     specgram->setPixmap(*pixmap);
-    specgram->setFixedSize(300,250);
+    specgram->setFixedSize(200,150);
     specgram->setScaledContents(true);
     specgram->setContentsMargins(20, 50, 20, 10);
 
@@ -132,6 +132,7 @@ PageTwo::PageTwo(QWidget *parent) :
     ui->cardTime->setStyleSheet("background-color: rgba(255,255,255,0)"); // 将丑陋的背景灰色去掉
 
 
+    /*----------------------------拉拽文件进来后----------------------------*/
     connect(this, &PageTwo::dropfile, this, [=](QString filename){
         /*重画FFT*/
         QList<qint16> rawdata;
@@ -183,12 +184,56 @@ PageTwo::PageTwo(QWidget *parent) :
     ui->cardList->setTitle("音频列表");
     ui->cardList->setMiniSize(540-5, 290-25);
 
+    /******---------------------------播放器-------------------------------*****/
+    timer = new QTimer;
+
+
+
     QMediaPlayer *mplayer = new QMediaPlayer(this);
     //    mplayer->setMedia(QUrl::fromLocalFile("..\\VoicePrint\\image\\music\\test.mp3"));
 
     mplayer->setMedia(QUrl::fromLocalFile("D:\\Code\\QT\\VoicePrint\\image\\music\\test.wav"));
     mplayer->setVolume(30);
-    //    mplayer->play();
+
+    currentSeconds = 0;
+
+    /*播放键*/
+    connect(ui->btnPlay, &QPushButton::clicked, this, [=](bool isPlay){
+        qDebug()<<mplayer->duration();
+
+        /*设置滑块长度*/
+        ui->playerSlider->setMaximum(mplayer->duration()/1000);
+        if (isPlay==true)
+        {
+            mplayer->play(); // 第一次按下都是true；音乐开始播放
+            timer->start(1000);
+        }
+        else {
+            mplayer->pause();
+            timer->stop();
+        }
+    });
+
+    /*测试按钮*/
+    connect(ui->testBottom, &QPushButton::clicked, this, [=](bool isPlay){
+
+    });
+
+    /*定时器，进度条随音乐播放往后挪*/
+    connect(timer, &QTimer::timeout, ui->playerSlider, [=]{
+        currentSeconds += 1;
+        ui->playerSlider->setValue(currentSeconds);
+    });
+
+
+    /*slider拖动事件，实现拖放进度条音乐进度改变*/
+    connect(ui->playerSlider, &QSlider::sliderReleased, this, [=]{
+        int sliderCurrentPosition = ui->playerSlider->value();
+        currentSeconds = sliderCurrentPosition;
+        mplayer->setPosition(sliderCurrentPosition*1000);
+    });
+
+//    connect(ui->playerSlider, &QSlider::sliderPosition)
 
 
 }
@@ -468,7 +513,7 @@ void PageTwo::drawSpecgram(QImage &image, QList<qint16> &data)
             QRgb color;
             int value = (int)dataFrameFFT[k];
             myColorMap(value, color);
-            image.setPixel(i, imageHeight-k, color);
+            image.setPixel(i, imageHeight-k-1, color);
 
         }
     }

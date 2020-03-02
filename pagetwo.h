@@ -23,6 +23,7 @@
 #include <QPixmap>
 #include <QRgb>
 #include <float.h>
+#include <QTimer>
 
 namespace Ui {
 class PageTwo;
@@ -45,6 +46,8 @@ private:
     QGridLayout *mainLayout;
     CardTag *cardFFT;
     QLabel *picture;
+    QTimer *timer;
+    int currentSeconds; //当前播放到第几秒
 
 
     QString voiceUrl;
