@@ -40,14 +40,15 @@ public:
 protected:
     void dragEnterEvent(QDragEnterEvent *event);
     void dropEvent(QDropEvent *event);
+    bool eventFilter(QObject *watched, QEvent *event);
 
 private:
     Ui::PageTwo *ui;
     QGridLayout *mainLayout;
     CardTag *cardFFT;
     QLabel *picture;
-    QTimer *timer;
     int currentSeconds; //当前播放到第几秒
+    bool isPlay;
 
 
     QString voiceUrl;
@@ -59,6 +60,7 @@ private:
     void myfft(QList<double> &data, QList<double> &fft);
     void drawSpecgram(QImage &image, QList<qint16> &data);
     void myColorMap(int &value, QRgb &rgb);
+    void resetPlayer(QMediaPlayer &mplayer);
 
 signals:
     void dropfile(QString filename);

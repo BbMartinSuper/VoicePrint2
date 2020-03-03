@@ -113,15 +113,15 @@ MainWindow::MainWindow(QWidget *parent) :
     homeWT = new PageHome;
     homeWT->setSizePolicy(QSizePolicy::Expanding,QSizePolicy::Expanding);
     ui->centerLayout->addWidget(homeWT,  Qt::AlignLeft);
-//    homeWT->hide();
+    homeWT->hide();
 
     /*新建【风机叶片】页面*/
     bladePage = new PageTwo;
     bladePage->setSizePolicy(QSizePolicy::Expanding,QSizePolicy::Expanding);
 //    bladePage->setFixedWidth(1200);
     ui->centerLayout->addWidget(bladePage,  Qt::AlignLeft);
-    ui->centerLayout->setSpacing(20);
-    bladePage->hide();
+    ui->centerLayout->setSpacing(0);
+//    bladePage->hide();
 
     /*切换*/
     connect(nav, &NavigationBar::currentItemChanged, this, [=](QString &item){
@@ -135,7 +135,7 @@ MainWindow::MainWindow(QWidget *parent) :
         if (item=="风机叶片") {
             homeWT->hide();
             bladePage->show();
-            ui->centerLayout->setSpacing(10);
+            ui->centerLayout->setSpacing(0);
         }
 
     });

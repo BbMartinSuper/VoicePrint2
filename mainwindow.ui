@@ -296,7 +296,7 @@
            <height>0</height>
           </size>
          </property>
-         <layout class="QHBoxLayout" name="centerLayout" stretch="">
+         <layout class="QHBoxLayout" name="centerLayout">
           <property name="spacing">
            <number>0</number>
           </property>

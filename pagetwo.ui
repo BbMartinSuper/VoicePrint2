@@ -26,7 +26,19 @@
    <string>Form</string>
   </property>
   <layout class="QVBoxLayout" name="PageTwoLayout">
+   <property name="spacing">
+    <number>0</number>
+   </property>
    <property name="leftMargin">
+    <number>0</number>
+   </property>
+   <property name="topMargin">
+    <number>0</number>
+   </property>
+   <property name="rightMargin">
+    <number>0</number>
+   </property>
+   <property name="bottomMargin">
     <number>0</number>
    </property>
    <item>
@@ -38,6 +50,12 @@
       </sizepolicy>
      </property>
      <layout class="QHBoxLayout" name="detailLayout" stretch="6,5">
+      <property name="rightMargin">
+       <number>0</number>
+      </property>
+      <property name="bottomMargin">
+       <number>0</number>
+      </property>
       <item>
        <layout class="QVBoxLayout" name="left" stretch="7,6">
         <item>
@@ -159,6 +177,9 @@
       </size>
      </property>
      <layout class="QVBoxLayout" name="verticalLayout">
+      <property name="spacing">
+       <number>0</number>
+      </property>
       <property name="leftMargin">
        <number>0</number>
       </property>
@@ -175,6 +196,15 @@
       <item>
        <widget class="QWidget" name="playerBottom" native="true">
         <layout class="QHBoxLayout" name="horizontalLayout">
+         <property name="spacing">
+          <number>0</number>
+         </property>
+         <property name="leftMargin">
+          <number>0</number>
+         </property>
+         <property name="rightMargin">
+          <number>0</number>
+         </property>
          <item>
           <spacer name="horizontalSpacer">
            <property name="orientation">

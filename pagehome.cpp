@@ -80,8 +80,6 @@ void PageHome::resizeEvent(QResizeEvent *)
     int textWid = this->width() * 0.65;
     int cardWid = textWid / 2 - 22;
     int cardHeight = cardWid * 130 /360;
-    qDebug() << "text：" << textWid;
-    qDebug() << "card：" << cardWid;
     bladeCard->setFixedSize(cardWid, cardHeight);
     pitchCard->setFixedSize(cardWid, cardHeight);
     yawCard->setFixedSize(cardWid, cardHeight);

@@ -31,7 +31,6 @@ PageTwo::PageTwo(QWidget *parent) :
     {
         *fftSeries << QPointF(i, fftData[i]);
     }
-    qDebug() << "initdata"<< fftData.size()/20;
     QChart *fftChart = new QChart();
     fftChart->legend()->hide();
     fftChart->setBackgroundVisible(false);
@@ -152,7 +151,29 @@ PageTwo::PageTwo(QWidget *parent) :
     ui->cardList->setMiniSize(540-5, 290-25);
 
     /******---------------------------播放器-------------------------------*****/
-    timer = new QTimer;
+
+    ui->playerSlider->setStyleSheet("#playerSlider::groove{"
+                                    "height: 3px;"
+                                    "background: transparant;"
+                                    "}"
+                                    "#playerSlider::sub-page{"
+                                    "height: 3px;"
+                                    "background: qlineargradient(spread:pad, x1:0, y1:0, x2:1, y2:0, stop:0 #71ff96, stop:0.5 #4eeae8, stop:1 #4ea0ea);"
+                                    "}"
+                                    "#playerSlider::add-page{"
+                                    "height: 2px;"
+                                    "background: #f1eff0;"
+                                    "}"
+                                    "#playerSlider::handle{"
+                                    "width: 10px;"
+                                    "height: 8px;"
+                                    "background: #54a2ea;"                       "margin: -6px 0px -6px 0px;"
+                                    "border-radius: 4px;"
+                                    "margin: -4px, -4px, -6px, -6px;"
+                                    "}");
+
+    ui->player->installEventFilter(this);
+
 
 
 
@@ -161,28 +182,26 @@ PageTwo::PageTwo(QWidget *parent) :
 
     mplayer->setMedia(QUrl::fromLocalFile("D:\\Code\\QT\\VoicePrint\\image\\music\\test.wav"));
     //    mplayer->setMedia(QUrl::fromLocalFile(voiceUrl));
-    mplayer->setVolume(100);
-    currentSeconds = 0;
+    mplayer->setVolume(30);
+    mplayer->setNotifyInterval(30);  // 设置position信号发送的时间间隔
 
-    /*播放键*/
-    connect(ui->btnPlay, &QPushButton::clicked, this, [=](bool isPlay){
-        qDebug()<<mplayer->duration();
-        int sliderLength = (int)mplayer->duration();
+    /*-----------播放键事件-----------*/
+    isPlay = false;
+    connect(ui->btnPlay, &QPushButton::clicked, this, [=]{
+        qDebug()<<"当前音乐长度（ms）："<<mplayer->duration();
         /*设置滑块长度*/
-        ui->playerSlider->setRange(0, sliderLength);
-        if (isPlay==true)
+        ui->playerSlider->setRange(0, mplayer->duration());
+        if (isPlay==false) // 按之前的状态为暂停状态
         {
-            mplayer->play(); // 第一次按下都是true；音乐开始播放
+            mplayer->play();
             ui->btnPlay->setText("暂停");
-            timer->start(100);
-            mplayer->isSeekable()
 
         }
         else {
             mplayer->pause();
-            timer->stop();
             ui->btnPlay->setText("播放");
         }
+        isPlay = !isPlay;
     });
 
     /*测试按钮*/
@@ -190,11 +209,10 @@ PageTwo::PageTwo(QWidget *parent) :
 
     });
 
-    /*定时器，进度条随音乐播放往后挪*/
-    connect(timer, &QTimer::timeout, ui->playerSlider, [=]{
-        //        qDebug()<<mplayer->mediaStatus();
-        currentSeconds += 100;
-        ui->playerSlider->setValue(currentSeconds);
+    /*positionChange事件，进度条随音乐播放往后挪*/
+    connect(mplayer, &QMediaPlayer::positionChanged, ui->playerSlider, [=](int position){
+        ui->playerSlider->setValue(position);
+        if (position>=mplayer->duration()) resetPlayer(*mplayer);
     });
 
 
@@ -224,7 +242,6 @@ PageTwo::PageTwo(QWidget *parent) :
         fftChart->addSeries(fftSeries);
         fftChart->resize(fftChart->size()+QSize(1, 1));
         fftChart->resize(fftChart->size()-QSize(1, 1));
-        qDebug() << "rawdata：" << rawdata.size()/20;
         /*--------重画时频图--------*/
         chart->removeSeries(series);
         series->clear();
@@ -238,16 +255,21 @@ PageTwo::PageTwo(QWidget *parent) :
 
         /*---------重置播放列表---------*/
         mplayer->setMedia(QUrl::fromLocalFile(filename));
-        mplayer->pause();
-        mplayer->setVolume(100);
-        timer->stop();
-        ui->btnPlay->setText("播放");
-        currentSeconds=0;
-        ui->playerSlider->setValue(0);
+        resetPlayer(*mplayer);
 
     });
 
 }
+
+
+void PageTwo::resetPlayer(QMediaPlayer &mplayer)
+{
+    mplayer.pause();
+    isPlay=false;
+    ui->btnPlay->setText("播放");
+    ui->playerSlider->setValue(0);
+}
+
 
 void PageTwo::resizeEvent(QResizeEvent *)
 {
@@ -258,6 +280,17 @@ void PageTwo::resizeEvent(QResizeEvent *)
     picture->setFixedSize(wid, hei);
 }
 
+bool PageTwo::eventFilter(QObject *watched, QEvent *event)
+{
+    if(watched == ui->player && event->type()==QEvent::Paint)
+    {
+        QPainter painter(ui->player);
+        painter.setPen(Qt::NoPen);
+        painter.setBrush(Qt::green);
+        painter.drawRect(0,22,ui->player->width()+10,ui->player->height());
+    }
+    return  QWidget::eventFilter(watched, event);
+}
 
 void PageTwo::dragEnterEvent(QDragEnterEvent *event)
 {
@@ -487,7 +520,7 @@ void PageTwo::drawSpecgram(QImage &image, QList<qint16> &data)
     int numFrame_ = (dataLength_- nfft_ + stepWidth_) / stepWidth_;
     int imageHeight = 1000;
     int imageWeight = numFrame_;
-    qDebug() << numFrame_;
+    qDebug() <<"帧数："<< numFrame_;
 
     //    QImage newImage(numFrame_, imageHeight, QImage::Format_ARGB32);
     //    newImage.fill(QColor("#EF80A2"));//ef80a2
