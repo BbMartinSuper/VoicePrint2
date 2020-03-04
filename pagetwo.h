@@ -24,6 +24,7 @@
 #include <QRgb>
 #include <float.h>
 #include <QTimer>
+#include <QDateTime>
 
 namespace Ui {
 class PageTwo;
@@ -50,7 +51,7 @@ private:
     int currentSeconds; //当前播放到第几秒
     bool isPlay;
 
-
+    QFont logoIconFont;
     QString voiceUrl;
 
 

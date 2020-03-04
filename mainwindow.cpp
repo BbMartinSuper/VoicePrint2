@@ -118,14 +118,14 @@ MainWindow::MainWindow(QWidget *parent) :
     /*新建【风机叶片】页面*/
     bladePage = new PageTwo;
     bladePage->setSizePolicy(QSizePolicy::Expanding,QSizePolicy::Expanding);
-//    bladePage->setFixedWidth(1200);
+    //    bladePage->setFixedWidth(2000);
     ui->centerLayout->addWidget(bladePage,  Qt::AlignLeft);
     ui->centerLayout->setSpacing(0);
-//    bladePage->hide();
+    //    bladePage->hide();
 
     /*切换*/
     connect(nav, &NavigationBar::currentItemChanged, this, [=](QString &item){
-//        qDebug() << item;
+        //        qDebug() << item;
         if (item=="风电机组") {
             homeWT->show();
             bladePage->hide();
@@ -145,13 +145,14 @@ MainWindow::MainWindow(QWidget *parent) :
 
 void MainWindow::resizeEvent(QResizeEvent *)
 {
-//    qDebug() << "center：" << ui->center->size();
-//    qDebug() << ui->center->size() * 0.85;
-//    double wid = (double)ui->center->size();
+    //    qDebug() << ui->center->size() * 0.85;
+    //    double wid = (double)ui->center->size();
     int rightWid = ui->center->width() * 0.86;
     bladePage->setFixedWidth(rightWid);
-    int navWid = width() - rightWid - 10;
+    int navWid = width() - rightWid;  // 右边漏条缝的原因在这！！绝对不能再多减10！
     nav->setWidth(navWid);
+//    qDebug() << "navWid：" << navWid;
+
 }
 
 void MainWindow::mouseDoubleClickEvent(QMouseEvent *event)

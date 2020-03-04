@@ -3,6 +3,15 @@
 
 QT_CHARTS_USE_NAMESPACE
 
+static QString formatTime(qint64 timeMilliSeconds)
+{
+    qint64 seconds = timeMilliSeconds / 1000;
+    const qint64 minutes = seconds / 60;
+    seconds -= minutes * 60;
+    return QStringLiteral("%1:%2")
+        .arg(minutes, 2, 10, QLatin1Char('0'))
+        .arg(seconds, 2, 10, QLatin1Char('0'));
+}
 
 PageTwo::PageTwo(QWidget *parent) :
     QWidget(parent),
@@ -15,6 +24,12 @@ PageTwo::PageTwo(QWidget *parent) :
     voiceUrl = "D:\\2019年12月8日\\A02-20000227110540.wav";
     QList<qint16> initdata;  // 声音波形文件
     ReadWav(voiceUrl, initdata);
+
+    /*初始化字体文件*/
+    int logoFontId = QFontDatabase::addApplicationFont("..\\VPsystem\\resource\\font\\icomoon.ttf");
+    QString logoFontName = QFontDatabase::applicationFontFamilies(logoFontId).at(0);
+    logoIconFont = QFont(logoFontName);
+    logoIconFont.setPixelSize(30);
 
     /*------------------------------FFT--------------------------------*/
     ui->cardFFT->setTitle("FFT");
@@ -152,6 +167,16 @@ PageTwo::PageTwo(QWidget *parent) :
 
     /******---------------------------播放器-------------------------------*****/
 
+    /*初始化要播放的音乐*/
+    QMediaPlayer *mplayer = new QMediaPlayer(this);
+    //    mplayer->setMedia(QUrl::fromLocalFile("..\\VoicePrint\\image\\music\\test.mp3"));
+
+    mplayer->setMedia(QUrl::fromLocalFile("D:\\Code\\QT\\VoicePrint\\image\\music\\test.wav"));
+    //    mplayer->setMedia(QUrl::fromLocalFile(voiceUrl));
+    mplayer->setVolume(30);
+    mplayer->setNotifyInterval(50);  // 设置position信号发送的时间间隔
+
+    /*初始化QSS样式*/
     ui->playerSlider->setStyleSheet("#playerSlider::groove{"
                                     "height: 3px;"
                                     "background: transparant;"
@@ -172,46 +197,99 @@ PageTwo::PageTwo(QWidget *parent) :
                                     "margin: -4px, -4px, -6px, -6px;"
                                     "}");
 
-    ui->player->installEventFilter(this);
+    ui->player->installEventFilter(this); // 播放器的背景色
+    ui->btnPlay->setFixedSize(60,60);
+    ui->btnPlay->setStyleSheet("#btnPlay{"
+                               "background-color: #4ea0ea;"
+                               "border: 0, solid;"
+                               "border-radius: 30px;"
+                               "color: white;"
+                               "}");
+    ui->btnPlay->setFont(logoIconFont);  //初始化设定播放键
+    ui->btnPlay->setText(QChar(0xe90d));  // 暂停状态，播放键
 
+    ui->btnNext->setStyleSheet("#btnNext{"
+                               "background: transparent;"
+                               "border: 0, solid;"
+                               "}"
+                               "#btnNext:hover{"
+                               "color: #4ea0ea;"
+                               "}");
+    logoIconFont.setPixelSize(32);
+    ui->btnNext->setFont(logoIconFont);
+    ui->btnNext->setText(QChar(0xe909));
+    ui->btnPrev->setStyleSheet("#btnPrev{"
+                               "background:transparent;"
+                               "border: 0, solid;"
+                               "}"
+                               "#btnPrev:hover{"
+                               "color: #4ea0ea;"
+                               "}");
+    ui->btnPrev->setFont(logoIconFont);
+    ui->btnPrev->setText(QChar(0xe905));
 
+    logoIconFont.setPixelSize(30);
+    ui->btnVolume->setStyleSheet("#btnVolume{"
+                                 "background: transparent;"
+                                 "border: 0, solid;"
+                                 "color: #525356;"
+                                 "}"
+                                 "#btnVolume:hover{"
+                                 "color:#4ea0ea;"
+                                 "}");
+    ui->btnVolume->setFont(logoIconFont);
+    ui->btnVolume->setText(QChar(0xe900));
 
+    ui->currentTime->setText("00:00");
+    ui->currentTime->setStyleSheet("color: #525356;");
+    ui->mark->setStyleSheet("color: #525356");
+    ui->allTime->setText("00:00");
+    ui->allTime->setStyleSheet("color: #525356;");
 
-    QMediaPlayer *mplayer = new QMediaPlayer(this);
-    //    mplayer->setMedia(QUrl::fromLocalFile("..\\VoicePrint\\image\\music\\test.mp3"));
-
-    mplayer->setMedia(QUrl::fromLocalFile("D:\\Code\\QT\\VoicePrint\\image\\music\\test.wav"));
-    //    mplayer->setMedia(QUrl::fromLocalFile(voiceUrl));
-    mplayer->setVolume(30);
-    mplayer->setNotifyInterval(30);  // 设置position信号发送的时间间隔
+    ui->musicLogo->setFixedSize(55, 55);
+    ui->musicLogo->setStyleSheet("background: #eb4f50;"
+                                 "border-radius: 10px;"
+                                 "color: white;");
+    ui->musicLogo->setFont(QFont(logoFontName, 25));
+    ui->musicLogo->setText(QChar(0xe90e));
+    ui->musicName->setFont(QFont("微软雅黑", 13));
+    ui->musicName->setText("叶片雷击故障");
+    ui->windFarm->setFont(QFont("微软雅黑", 9));
+    ui->windFarm->setText("海子洼风场");
+    ui->machineID->setFont(QFont("微软雅黑", 9));
+    ui->machineID->setText("A02机组");
+    ui->date->setFont(QFont("微软雅黑", 9));
+    ui->date->setText("20090202");
+    ui->musicInfo->setStyleSheet("color: #525356;");
 
     /*-----------播放键事件-----------*/
     isPlay = false;
     connect(ui->btnPlay, &QPushButton::clicked, this, [=]{
-        qDebug()<<"当前音乐长度（ms）："<<mplayer->duration();
         /*设置滑块长度*/
         ui->playerSlider->setRange(0, mplayer->duration());
-        if (isPlay==false) // 按之前的状态为暂停状态
+        ui->allTime->setText(formatTime(mplayer->duration()));
+        if (isPlay==false) // 按之前的状态为暂停状态，显示播放键
         {
             mplayer->play();
-            ui->btnPlay->setText("暂停");
+            logoIconFont.setPixelSize(25);
+            ui->btnPlay->setFont(logoIconFont);
+            ui->btnPlay->setText(QChar(0xe90c)); //切换成暂停键
 
         }
         else {
             mplayer->pause();
-            ui->btnPlay->setText("播放");
+            logoIconFont.setPixelSize(30);
+            ui->btnPlay->setFont(logoIconFont);
+            ui->btnPlay->setText(QChar(0xe90d)); //切换成播放键
         }
         isPlay = !isPlay;
     });
 
-    /*测试按钮*/
-    connect(ui->testBottom, &QPushButton::clicked, this, [=](bool isPlay){
-
-    });
 
     /*positionChange事件，进度条随音乐播放往后挪*/
     connect(mplayer, &QMediaPlayer::positionChanged, ui->playerSlider, [=](int position){
         ui->playerSlider->setValue(position);
+        ui->currentTime->setText(formatTime(position));
         if (position>=mplayer->duration()) resetPlayer(*mplayer);
     });
 
@@ -221,6 +299,11 @@ PageTwo::PageTwo(QWidget *parent) :
         int sliderCurrentPosition = ui->playerSlider->value();
         currentSeconds = sliderCurrentPosition;
         mplayer->setPosition(sliderCurrentPosition);
+    });
+
+    /*mplayer状态改变事件*/
+    connect(mplayer, &QMediaPlayer::durationChanged, this, [=]{
+       ui->allTime->setText(formatTime(mplayer->duration())) ;
     });
 
 
@@ -264,9 +347,12 @@ PageTwo::PageTwo(QWidget *parent) :
 
 void PageTwo::resetPlayer(QMediaPlayer &mplayer)
 {
+    qDebug()<<"当前音乐长度（ms）："<<mplayer.duration();
     mplayer.pause();
     isPlay=false;
-    ui->btnPlay->setText("播放");
+    logoIconFont.setPixelSize(30);
+    ui->btnPlay->setFont(logoIconFont);
+    ui->btnPlay->setText(QChar(0xe90d)); //切换成暂停状态，显示播放键
     ui->playerSlider->setValue(0);
 }
 
@@ -286,8 +372,12 @@ bool PageTwo::eventFilter(QObject *watched, QEvent *event)
     {
         QPainter painter(ui->player);
         painter.setPen(Qt::NoPen);
-        painter.setBrush(Qt::green);
-        painter.drawRect(0,22,ui->player->width()+10,ui->player->height());
+        QLinearGradient gradient(0,0,this->width(),0);
+        gradient.setSpread(QGradient::PadSpread);
+        gradient.setColorAt(0.0, QColor("#FAF6F5")); // FAF0F0 ,faf6f5
+        gradient.setColorAt(1.0, QColor("#E4EAF2")); //BECDE5,e4eaf2
+        painter.setBrush(gradient);
+        painter.drawRect(0,10,ui->player->width(),ui->player->height());
     }
     return  QWidget::eventFilter(watched, event);
 }
@@ -597,3 +687,4 @@ void PageTwo::myColorMap(int &value, QRgb &rgb)
     //    qDebug()<<"G："<<green;
     //    qDebug()<<"B："<<blue;
 }
+

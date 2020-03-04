@@ -25,7 +25,7 @@
   <property name="windowTitle">
    <string>Form</string>
   </property>
-  <layout class="QVBoxLayout" name="PageTwoLayout">
+  <layout class="QVBoxLayout" name="PageTwoLayout" stretch="0,0">
    <property name="spacing">
     <number>0</number>
    </property>
@@ -50,11 +50,17 @@
       </sizepolicy>
      </property>
      <layout class="QHBoxLayout" name="detailLayout" stretch="6,5">
+      <property name="leftMargin">
+       <number>20</number>
+      </property>
+      <property name="topMargin">
+       <number>20</number>
+      </property>
       <property name="rightMargin">
-       <number>0</number>
+       <number>20</number>
       </property>
       <property name="bottomMargin">
-       <number>0</number>
+       <number>5</number>
       </property>
       <item>
        <layout class="QVBoxLayout" name="left" stretch="7,6">
@@ -167,23 +173,38 @@
      <property name="minimumSize">
       <size>
        <width>0</width>
-       <height>80</height>
+       <height>105</height>
+      </size>
+     </property>
+     <property name="maximumSize">
+      <size>
+       <width>16777215</width>
+       <height>105</height>
       </size>
      </property>
      <property name="baseSize">
       <size>
        <width>0</width>
-       <height>95</height>
+       <height>0</height>
       </size>
      </property>
-     <layout class="QVBoxLayout" name="verticalLayout">
+     <property name="mouseTracking">
+      <bool>false</bool>
+     </property>
+     <layout class="QVBoxLayout" name="playerLayout">
       <property name="spacing">
        <number>0</number>
       </property>
       <property name="leftMargin">
        <number>0</number>
       </property>
+      <property name="topMargin">
+       <number>0</number>
+      </property>
       <property name="rightMargin">
+       <number>0</number>
+      </property>
+      <property name="bottomMargin">
        <number>0</number>
       </property>
       <item>
@@ -195,16 +216,104 @@
       </item>
       <item>
        <widget class="QWidget" name="playerBottom" native="true">
-        <layout class="QHBoxLayout" name="horizontalLayout">
+        <layout class="QHBoxLayout" name="playerBottomLayout" stretch="0,3,0,5,0,0">
          <property name="spacing">
           <number>0</number>
          </property>
          <property name="leftMargin">
           <number>0</number>
          </property>
-         <property name="rightMargin">
+         <property name="topMargin">
           <number>0</number>
          </property>
+         <property name="rightMargin">
+          <number>25</number>
+         </property>
+         <property name="bottomMargin">
+          <number>10</number>
+         </property>
+         <item>
+          <layout class="QHBoxLayout" name="musicLayout">
+           <property name="leftMargin">
+            <number>20</number>
+           </property>
+           <item>
+            <widget class="QLabel" name="musicLogo">
+             <property name="text">
+              <string>图标</string>
+             </property>
+             <property name="alignment">
+              <set>Qt::AlignCenter</set>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <layout class="QVBoxLayout" name="musicTextLayout">
+             <property name="spacing">
+              <number>0</number>
+             </property>
+             <property name="leftMargin">
+              <number>16</number>
+             </property>
+             <property name="topMargin">
+              <number>6</number>
+             </property>
+             <property name="bottomMargin">
+              <number>0</number>
+             </property>
+             <item>
+              <widget class="QLabel" name="musicName">
+               <property name="text">
+                <string>音乐名</string>
+               </property>
+              </widget>
+             </item>
+             <item>
+              <widget class="QWidget" name="musicInfo" native="true">
+               <layout class="QHBoxLayout" name="musicInfoLayout">
+                <property name="spacing">
+                 <number>12</number>
+                </property>
+                <property name="leftMargin">
+                 <number>0</number>
+                </property>
+                <property name="topMargin">
+                 <number>0</number>
+                </property>
+                <property name="rightMargin">
+                 <number>0</number>
+                </property>
+                <property name="bottomMargin">
+                 <number>10</number>
+                </property>
+                <item>
+                 <widget class="QLabel" name="windFarm">
+                  <property name="text">
+                   <string>风场</string>
+                  </property>
+                 </widget>
+                </item>
+                <item>
+                 <widget class="QLabel" name="machineID">
+                  <property name="text">
+                   <string>机组</string>
+                  </property>
+                 </widget>
+                </item>
+                <item>
+                 <widget class="QLabel" name="date">
+                  <property name="text">
+                   <string>日期</string>
+                  </property>
+                 </widget>
+                </item>
+               </layout>
+              </widget>
+             </item>
+            </layout>
+           </item>
+          </layout>
+         </item>
          <item>
           <spacer name="horizontalSpacer">
            <property name="orientation">
@@ -219,21 +328,44 @@
           </spacer>
          </item>
          <item>
-          <widget class="QPushButton" name="btnPlay">
-           <property name="text">
-            <string>播放键</string>
+          <layout class="QHBoxLayout" name="buttonsLayout">
+           <property name="spacing">
+            <number>40</number>
            </property>
-           <property name="checkable">
-            <bool>true</bool>
-           </property>
-          </widget>
-         </item>
-         <item>
-          <widget class="QPushButton" name="testBottom">
-           <property name="text">
-            <string>测试按钮</string>
-           </property>
-          </widget>
+           <item>
+            <widget class="QPushButton" name="btnPrev">
+             <property name="cursor">
+              <cursorShape>PointingHandCursor</cursorShape>
+             </property>
+             <property name="text">
+              <string>前一首</string>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QPushButton" name="btnPlay">
+             <property name="cursor">
+              <cursorShape>PointingHandCursor</cursorShape>
+             </property>
+             <property name="text">
+              <string>播放键</string>
+             </property>
+             <property name="checkable">
+              <bool>true</bool>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QPushButton" name="btnNext">
+             <property name="cursor">
+              <cursorShape>PointingHandCursor</cursorShape>
+             </property>
+             <property name="text">
+              <string>后一首</string>
+             </property>
+            </widget>
+           </item>
+          </layout>
          </item>
          <item>
           <spacer name="horizontalSpacer_2">
@@ -247,6 +379,62 @@
             </size>
            </property>
           </spacer>
+         </item>
+         <item>
+          <layout class="QHBoxLayout" name="positionLaybelLayout">
+           <property name="rightMargin">
+            <number>20</number>
+           </property>
+           <item>
+            <widget class="QLabel" name="currentTime">
+             <property name="font">
+              <font>
+               <family>微软雅黑</family>
+               <pointsize>9</pointsize>
+              </font>
+             </property>
+             <property name="text">
+              <string>当前</string>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QLabel" name="mark">
+             <property name="font">
+              <font>
+               <family>微软雅黑</family>
+               <pointsize>8</pointsize>
+              </font>
+             </property>
+             <property name="text">
+              <string>  /  </string>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QLabel" name="allTime">
+             <property name="font">
+              <font>
+               <family>微软雅黑</family>
+               <pointsize>9</pointsize>
+              </font>
+             </property>
+             <property name="text">
+              <string>全部</string>
+             </property>
+            </widget>
+           </item>
+          </layout>
+         </item>
+         <item>
+          <widget class="QPushButton" name="btnVolume">
+           <property name="cursor">
+            <cursorShape>PointingHandCursor</cursorShape>
+           </property>
+           <property name="text">
+            <string>音量键</string>
+           </property>
+          </widget>
          </item>
         </layout>
        </widget>
