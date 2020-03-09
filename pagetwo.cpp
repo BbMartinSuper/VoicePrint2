@@ -9,8 +9,8 @@ static QString formatTime(qint64 timeMilliSeconds)
     const qint64 minutes = seconds / 60;
     seconds -= minutes * 60;
     return QStringLiteral("%1:%2")
-        .arg(minutes, 2, 10, QLatin1Char('0'))
-        .arg(seconds, 2, 10, QLatin1Char('0'));
+            .arg(minutes, 2, 10, QLatin1Char('0'))
+            .arg(seconds, 2, 10, QLatin1Char('0'));
 }
 
 PageTwo::PageTwo(QWidget *parent) :
@@ -22,6 +22,7 @@ PageTwo::PageTwo(QWidget *parent) :
 
     /*读个文件*/
     voiceUrl = "D:\\2019年12月8日\\A02-20000227110540.wav";
+    //    voiceUrl = "D:\\Code\\QT\\VoicePrint\\image\\music\\test.wav";
     QList<qint16> initdata;  // 声音波形文件
     ReadWav(voiceUrl, initdata);
 
@@ -31,70 +32,14 @@ PageTwo::PageTwo(QWidget *parent) :
     logoIconFont = QFont(logoFontName);
     logoIconFont.setPixelSize(30);
 
-    /*------------------------------FFT--------------------------------*/
-    ui->cardFFT->setTitle("FFT");
-    ui->cardFFT->setMiniSize(270-5, 245-20); // 初始化大小
-
-    //    int N = initdata.size();
-    QList<double> fftData;
-    myfft(initdata, fftData);
-
-    /*画图*/
-    QLineSeries *fftSeries = new QLineSeries();
-    fftSeries->setUseOpenGL(true);
-    for (int i=0; i<fftData.size()/20; i++)
-    {
-        *fftSeries << QPointF(i, fftData[i]);
-    }
-    QChart *fftChart = new QChart();
-    fftChart->legend()->hide();
-    fftChart->setBackgroundVisible(false);
-    fftChart->addSeries(fftSeries);
-
-    /*设置X坐标轴*/
-    QValueAxis *fftAxisX = new QValueAxis;
-    fftAxisX->setRange(0, 44100/20);    //设置范围
-    fftAxisX->setLabelFormat("%u");   //设置刻度的格式
-    fftAxisX->setGridLineVisible(false);
-    fftAxisX->setLabelsFont(QFont("黑体", 7));   //网格线可见
-    //    axisX->setTickCount();       //设置多少格
-    //    axisX->setMinorTickCount(1);   //设置每格小刻度线的数目
-    fftChart->addAxis(fftAxisX, Qt::AlignBottom);     //为chart设置X轴,并把轴附加到series线上
-
-    /*设置Y坐标轴*/
-    QValueAxis *fftAxisY = new QValueAxis;
-    fftAxisY->setRange(0, 1);
-    fftAxisY->setLabelsVisible(true);
-    fftAxisY->setLabelFormat("%.1f");
-    fftAxisY->setLabelsFont(QFont("黑体", 7));
-    fftAxisY->setTickCount(3);
-    fftAxisY->setMinorTickCount(2);
-    fftChart->addAxis(fftAxisY, Qt::AlignLeft);
-
-    //    fftChart->createDefaultAxes();
-
-    QChartView *fftChartView = new QChartView(fftChart);
-    fftChartView->setRenderHint(QPainter::Antialiasing);
-    ui->cardFFTLayout->addWidget(fftChartView, Qt::AlignBottom);
-    ui->cardFFTLayout->setContentsMargins(0, 40, 0, 0);
-    ui->cardFFT->setStyleSheet("background-color: rgba(255,255,255,0)");
-
-
-
 
     /*------------------------------时频图--------------------------------*/
     ui->cardTimeFre->setTitle("时频图");
     ui->cardTimeFre->setMiniSize(270-5, 245-20);
 
-    QImage image;
-    //    QImage image(200, 200, QImage::Format_ARGB32);
-    //    image.fill(QColor("#EF80A2"));//ef80a2
-    //    for (int i = 0; i < 200; ++i) {
-    //        image.setPixel(i,100,qRgb(255,255,255));
-    //    }
     drawSpecgram(image, initdata);
-    QLabel *specgram = new QLabel;
-    QPixmap *pixmap=new QPixmap();
+    specgram = new QLabel;
+    pixmap=new QPixmap();
     pixmap->convertFromImage(image);
     ui->cardTimeFreLayout->addWidget(specgram);
     ui->cardTimeFreLayout->setAlignment(Qt::AlignCenter);
@@ -131,7 +76,7 @@ PageTwo::PageTwo(QWidget *parent) :
 
     /*设置X坐标*/
     QValueAxis *timeAxisX = new QValueAxis;
-    timeAxisX->setRange(0,11);
+//    timeAxisX->setRange(0,11);
     timeAxisX->setLabelFormat("%u");
     timeAxisX->setLabelsFont(QFont("黑体", 7));
     //    timeAxisX->setMinorTickCount(1);
@@ -150,8 +95,7 @@ PageTwo::PageTwo(QWidget *parent) :
 
     /**********----------------------图片-----------------------**********/
 
-    ui->cardPic->setTitle("图片");
-    ui->cardPic->isTitleBarVisible(false);
+    ui->cardPic->setTitle("部件展示");
     ui->cardPic->setMiniSize(540-5, 210-15);
     picture = new QLabel();
     picture->setPixmap(QPixmap("D:\\Code\\QT\\VoicePrint\\image\\icon\\intro_blade.png"));
@@ -169,12 +113,11 @@ PageTwo::PageTwo(QWidget *parent) :
 
     /*初始化要播放的音乐*/
     QMediaPlayer *mplayer = new QMediaPlayer(this);
-    //    mplayer->setMedia(QUrl::fromLocalFile("..\\VoicePrint\\image\\music\\test.mp3"));
-
-    mplayer->setMedia(QUrl::fromLocalFile("D:\\Code\\QT\\VoicePrint\\image\\music\\test.wav"));
-    //    mplayer->setMedia(QUrl::fromLocalFile(voiceUrl));
+    //    mplayer->setMedia(QUrl::fromLocalFile("D:\\Code\\QT\\VoicePrint\\image\\music\\test.wav"));
+    mplayer->setMedia(QUrl::fromLocalFile(voiceUrl));
     mplayer->setVolume(30);
-    mplayer->setNotifyInterval(50);  // 设置position信号发送的时间间隔
+    mplayer->setNotifyInterval(50);
+    timeAxisX->setRange(0, mplayer->duration()/1000);
 
     /*初始化QSS样式*/
     ui->playerSlider->setStyleSheet("#playerSlider::groove{"
@@ -192,7 +135,8 @@ PageTwo::PageTwo(QWidget *parent) :
                                     "#playerSlider::handle{"
                                     "width: 10px;"
                                     "height: 8px;"
-                                    "background: #54a2ea;"                       "margin: -6px 0px -6px 0px;"
+                                    "background: #54a2ea;"
+                                    "margin: -6px 0px -6px 0px;"
                                     "border-radius: 4px;"
                                     "margin: -4px, -4px, -6px, -6px;"
                                     "}");
@@ -253,13 +197,13 @@ PageTwo::PageTwo(QWidget *parent) :
     ui->musicLogo->setFont(QFont(logoFontName, 25));
     ui->musicLogo->setText(QChar(0xe90e));
     ui->musicName->setFont(QFont("微软雅黑", 13));
-    ui->musicName->setText("叶片雷击故障");
+    ui->musicName->setText("XXXX故障");
     ui->windFarm->setFont(QFont("微软雅黑", 9));
-    ui->windFarm->setText("海子洼风场");
+    ui->windFarm->setText("XXX风场");
     ui->machineID->setFont(QFont("微软雅黑", 9));
-    ui->machineID->setText("A02机组");
+    ui->machineID->setText("AXX机组");
     ui->date->setFont(QFont("微软雅黑", 9));
-    ui->date->setText("20090202");
+    ui->date->setText("20000202");
     ui->musicInfo->setStyleSheet("color: #525356;");
 
     /*-----------播放键事件-----------*/
@@ -303,29 +247,16 @@ PageTwo::PageTwo(QWidget *parent) :
 
     /*mplayer状态改变事件*/
     connect(mplayer, &QMediaPlayer::durationChanged, this, [=]{
-       ui->allTime->setText(formatTime(mplayer->duration())) ;
+        ui->allTime->setText(formatTime(mplayer->duration())) ;
+        timeAxisX->setRange(0, mplayer->duration()/1000);
     });
 
 
     /*----------------------------拉拽文件进来后----------------------------*/
     connect(this, &PageTwo::dropfile, this, [=](QString filename){
-        /*------重画FFT-------*/
+        /*--------重画时域波形--------*/
         QList<qint16> rawdata;
         ReadWav(filename, rawdata);
-        QList<double> fftdata;
-        myfft(rawdata, fftdata);
-        fftChart->removeSeries(fftSeries);
-        fftSeries->clear();
-        if (fftChart->series().isEmpty()){
-            for (int i=0; i<fftdata.size()/20; i++)
-            {
-                *fftSeries << QPointF(i, fftdata[i]);
-            }
-        }
-        fftChart->addSeries(fftSeries);
-        fftChart->resize(fftChart->size()+QSize(1, 1));
-        fftChart->resize(fftChart->size()-QSize(1, 1));
-        /*--------重画时频图--------*/
         chart->removeSeries(series);
         series->clear();
         for (int i=0; i<initdata.size(); i++)
@@ -335,6 +266,12 @@ PageTwo::PageTwo(QWidget *parent) :
         chartView->resize(chartView->size()+QSize(1, 1));
         chartView->resize(chartView->size()-QSize(1, 1));
         chart->addSeries(series);
+        /*-------重画时频图------------*/
+        drawSpecgram(image, rawdata);
+        pixmap->convertFromImage(image);
+        ui->cardTimeFreLayout->addWidget(specgram);
+        ui->cardTimeFreLayout->setAlignment(Qt::AlignCenter);
+        specgram->setPixmap(*pixmap);
 
         /*---------重置播放列表---------*/
         mplayer->setMedia(QUrl::fromLocalFile(filename));
@@ -362,8 +299,8 @@ void PageTwo::resizeEvent(QResizeEvent *)
     /*图片的自适应*/
     int wid = width()*0.88*0.52;
     int hei = wid*261/743;
-
-    picture->setFixedSize(wid, hei);
+    picture->setFixedSize(wid, hei); // 细节图的自适应
+    specgram->setFixedSize(wid*0.92, hei*1.1); // 时频图的自适应
 }
 
 bool PageTwo::eventFilter(QObject *watched, QEvent *event)
@@ -608,13 +545,10 @@ void PageTwo::drawSpecgram(QImage &image, QList<qint16> &data)
     int overlap_ = 2205;
     int stepWidth_ = nfft_ - overlap_;
     int numFrame_ = (dataLength_- nfft_ + stepWidth_) / stepWidth_;
-    int imageHeight = 1000;
+    int imageHeight = 1500;
     int imageWeight = numFrame_;
     qDebug() <<"帧数："<< numFrame_;
 
-    //    QImage newImage(numFrame_, imageHeight, QImage::Format_ARGB32);
-    //    newImage.fill(QColor("#EF80A2"));//ef80a2
-    //    image = newImage;
     image = QImage(imageWeight, imageHeight, QImage::Format_ARGB32);
     image.fill(QColor("#EF80A2"));
 
@@ -646,43 +580,94 @@ void PageTwo::drawSpecgram(QImage &image, QList<qint16> &data)
         for (int k=0; k<imageHeight; ++k) {
             QRgb color;
             int value = (int)dataFrameFFT[k];
+            if (testMax < value) testMax = value;
+            if (testMin > value) testMin = value;
             myColorMap(value, color);
             image.setPixel(i, imageHeight-k-1, color);
 
         }
     }
+    qDebug() << "MAX:" << testMax << "，    MIN:" <<testMin;
+}
+
+void RGB_to_HSL(double &R, double &G, double &B)
+{
+    QColor color;
+    color.setRgb(R, G, B);
+    //    R = color.hue()/359 * 255;
+    R = color.hsvHue();
+    G = color.saturation();
+    B = color.lightness();
+
 }
 
 
 void PageTwo::myColorMap(int &value, QRgb &rgb)
 {
-    double m_minBound = 0;
-    double m_maxBound = 100;
+
+    double m_minBound = -4;
+    double m_maxBound = 60;
     const double vii = (value-m_minBound)/(m_maxBound-m_minBound);
-    int red = 0,green = 0,blue = 0;
-    if (vii>=0 && vii<0.25)
-        blue = vii/0.25*255;
-    else if (vii>=0.25 && vii<0.5 )
+    //    qDebug() << vii;
+    double H1 = 39, S1 = 5, L1 = 38;  // 深紫 输入RGB值，输出HSV值
+    double H2 = 93, S2 = 15, L2 = 96;  // 紫
+    double H3 = 0, S3 = 0, L3 = 0;  //红1
+    double H4 =255, S4 = 0, L4 =0;   //红2
+    double H5 =255, S5 = 222, L5 =70;  // 黄
+    double H6 =253, S6 = 255, L6 =255;  //淡黄
+    RGB_to_HSL(H1, S1, L1);
+    RGB_to_HSL(H2, S2, L2);
+    RGB_to_HSL(H3, S3, L3);
+    RGB_to_HSL(H4, S4, L4);
+    RGB_to_HSL(H5, S5, L5);
+    RGB_to_HSL(H6, S6, L5);
+    double  c1=0.45, c2=0.48, c3=0.75;
+
+
+    double H=H1, S=S1, L=L1;
+    if (vii>=0 && vii<c1)
     {
-        blue = (0.5-vii)/0.25*255;
-        red =  (vii-0.25)/0.25*255;
+        H = (H1-H2)/(0-c1)*(vii-0) + H1;
+        S = (S1-S2)/(0-c1)*(vii-0) + S1;
+        L = (L1-L2)/(0-c1)*(vii-0) + L1;
     }
-    else if (vii>=0.5 && vii<0.75 )
+    else if (vii>=c1 && vii<c2)
     {
-        red =  255;
-        green = (vii-0.5)/0.25*255;
+        H = (H2-H3)/(c1-c2)*(vii-c1) + H2;
+        S = (S2-S3)/(c1-c2)*(vii-c1) + S2;
+        L = (L2-L3)/(c1-c2)*(vii-c1) + L2;
     }
-    else if (vii>=0.75 && vii<1)
+    else if (vii>=c2 && vii<c3)
     {
-        red = 255;
-        green = 255;
-        blue =  (vii-0.75)/0.25*255;
+        H = (H4-H5)/(c2-c3)*(vii-c2) + H4;
+        S = (S4-S5)/(c2-c3)*(vii-c2) + S4;
+        L = (L4-L5)/(c2-c3)*(vii-c2) + L4;
     }
-    else if (vii>=1)
+    else if (vii>=c3 && vii<=1)
     {
-        red = 255, blue = 255, green = 255;
+        H = (H5-H6)/(c3-1)*(vii-c3) + H5;
+        S = (S5-S6)/(c3-1)*(vii-c3) + S5;
+        L = (L5-L6)/(c3-1)*(vii-c3) + L5;
     }
-    rgb = qRgb(red, green, blue);
+    //    if (H>255) qDebug() <<"H："<< H;
+    //    if (S>255) qDebug() <<"S："<< S;
+    //    if (L>255) qDebug() <<"L："<< L;
+
+
+
+    //    QColor testColor;
+    //    testColor.setRgb(39,5,38);
+    //    qDebug() << testColor.hue();
+    //    qDebug() << testColor.saturation();
+    //    qDebug() << testColor.lightness();
+    //    testColor.setHsv(testColor.hsvHue(),testColor.saturation(),testColor.value());
+
+    QColor color;
+    color.setHsl(H,S,L);
+    rgb = color.rgb();
+    //    rgb = testColor.rgb();
+    //    rgb = qRgb(red, green, blue);
+
     //    qDebug()<<"R："<<red;
     //    qDebug()<<"G："<<green;
     //    qDebug()<<"B："<<blue;

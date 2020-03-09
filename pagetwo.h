@@ -48,8 +48,14 @@ private:
     QGridLayout *mainLayout;
     CardTag *cardFFT;
     QLabel *picture;
+    QLabel *specgram;
     int currentSeconds; //当前播放到第几秒
     bool isPlay;
+    int testMax = INT_MIN;
+    int testMin = INT_MAX;
+    QImage image;
+    QPixmap *pixmap;
+
 
     QFont logoIconFont;
     QString voiceUrl;
