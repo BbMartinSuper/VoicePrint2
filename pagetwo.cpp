@@ -46,7 +46,18 @@ PageTwo::PageTwo(QWidget *parent) :
     specgram->setPixmap(*pixmap);
     specgram->setFixedSize(200,150);
     specgram->setScaledContents(true);
-    specgram->setContentsMargins(20, 50, 20, 10);
+    specgram->setContentsMargins(50, 50, 10, 30);
+    /*安装事件过滤器*/
+    specgram->installEventFilter(this);
+    //    specgram->setStyleSheet("background-color: rgba(255,0,0,25);");
+    /*画滑动播放条*/
+    QHBoxLayout *timeScrollLayout = new QHBoxLayout(specgram);
+    //    QWidget *timeScroll = new QWidget();
+    timeScroll = new QWidget();
+    timeScrollLayout->setContentsMargins(0,0,0,0);
+    timeScrollLayout->addWidget(timeScroll);
+    timeScroll->installEventFilter(this);
+//    timeScroll->setStyleSheet("background-color: rgba(255,0,0,130)");
 
 
     /**********----------------------时域波形-----------------------**********/
@@ -76,10 +87,11 @@ PageTwo::PageTwo(QWidget *parent) :
 
     /*设置X坐标*/
     QValueAxis *timeAxisX = new QValueAxis;
-//    timeAxisX->setRange(0,11);
+    //    timeAxisX->setRange(0,11);
     timeAxisX->setLabelFormat("%u");
+    timeAxisX->setTickCount(12);
     timeAxisX->setLabelsFont(QFont("黑体", 7));
-    //    timeAxisX->setMinorTickCount(1);
+    //        timeAxisX->setMinorTickCount(2);
     timeAxisX->setGridLineVisible(false);
     chart->addAxis(timeAxisX, Qt::AlignBottom);
 
@@ -89,6 +101,14 @@ PageTwo::PageTwo(QWidget *parent) :
     ui->cardTimeLayout->addWidget(chartView, Qt::AlignBottom);
     ui->cardTimeLayout->setContentsMargins(0, 50, 0, 0);
     ui->cardTime->setStyleSheet("background-color: rgba(255,255,255,0)"); // 将丑陋的背景灰色去掉
+
+    QHBoxLayout *timeScrollLayout2 = new QHBoxLayout(chartView);
+    timeScroll2 = new QWidget();
+    timeScrollLayout2->addWidget(timeScroll2);
+    timeScroll2->installEventFilter(this);
+    timeScroll2->raise();
+//    setWindowFlags(Qt::WindowStaysOnTopHint)
+
 
 
 
@@ -141,7 +161,7 @@ PageTwo::PageTwo(QWidget *parent) :
                                     "margin: -4px, -4px, -6px, -6px;"
                                     "}");
 
-    ui->player->installEventFilter(this); // 播放器的背景色
+    ui->player->installEventFilter(this); // 安装事件过滤器，用子控件绘图事件绘制播放器的背景色
     ui->btnPlay->setFixedSize(60,60);
     ui->btnPlay->setStyleSheet("#btnPlay{"
                                "background-color: #4ea0ea;"
@@ -234,6 +254,9 @@ PageTwo::PageTwo(QWidget *parent) :
     connect(mplayer, &QMediaPlayer::positionChanged, ui->playerSlider, [=](int position){
         ui->playerSlider->setValue(position);
         ui->currentTime->setText(formatTime(position));
+        musicPercent = (double)position/mplayer->duration();
+        qDebug() << musicPercent;
+        update();
         if (position>=mplayer->duration()) resetPlayer(*mplayer);
     });
 
@@ -248,7 +271,9 @@ PageTwo::PageTwo(QWidget *parent) :
     /*mplayer状态改变事件*/
     connect(mplayer, &QMediaPlayer::durationChanged, this, [=]{
         ui->allTime->setText(formatTime(mplayer->duration())) ;
-        timeAxisX->setRange(0, mplayer->duration()/1000);
+        timeFreAxisXScale = mplayer->duration()/1000;
+        timeAxisX->setRange(0, timeFreAxisXScale);
+        update();
     });
 
 
@@ -284,7 +309,7 @@ PageTwo::PageTwo(QWidget *parent) :
 
 void PageTwo::resetPlayer(QMediaPlayer &mplayer)
 {
-    qDebug()<<"当前音乐长度（ms）："<<mplayer.duration();
+    //    qDebug()<<"当前音乐长度（ms）："<<mplayer.duration();
     mplayer.pause();
     isPlay=false;
     logoIconFont.setPixelSize(30);
@@ -300,11 +325,13 @@ void PageTwo::resizeEvent(QResizeEvent *)
     int wid = width()*0.88*0.52;
     int hei = wid*261/743;
     picture->setFixedSize(wid, hei); // 细节图的自适应
-    specgram->setFixedSize(wid*0.92, hei*1.1); // 时频图的自适应
+    specgram->setFixedSize(wid, hei*1.1); // 时频图的自适应
+//    timeScroll->setFixedSize(wid, hei*1.1);
 }
 
 bool PageTwo::eventFilter(QObject *watched, QEvent *event)
 {
+    /*======================画播放器的渐变背景色======================*/
     if(watched == ui->player && event->type()==QEvent::Paint)
     {
         QPainter painter(ui->player);
@@ -315,6 +342,60 @@ bool PageTwo::eventFilter(QObject *watched, QEvent *event)
         gradient.setColorAt(1.0, QColor("#E4EAF2")); //BECDE5,e4eaf2
         painter.setBrush(gradient);
         painter.drawRect(0,10,ui->player->width(),ui->player->height());
+    }
+    /*=========================画坐标轴=========================*/
+    if(watched==specgram && event->type()==QEvent::Paint)
+    {
+        QPainter myAxis(specgram);
+        /*------画X轴-------*/
+        myAxis.setFont(QFont("微软雅黑", 6));
+        myAxis.setPen(QPen(QBrush(QColor("#BBBBBB")), 1.2));
+        myAxis.drawLine(47, specgram->height()-29,
+                        specgram->width()-10, specgram->height()-29); // X轴
+        myAxis.drawText(QRectF(510,0,20,30), "???");
+        int segmentXCount = 11;
+        int specgram_wid = specgram->width();
+        for (int i=0; i<segmentXCount+1; i++) {
+            int show_number = timeFreAxisXScale/segmentXCount*i;
+            //            qDebug() << show_number;
+            myAxis.setPen(QPen(QBrush(QColor("#BBBBBB")), 0.9)); // 设置X刻度线颜色
+            myAxis.drawLine(50+(((specgram_wid-70)*i)/segmentXCount)+3, specgram->height()-29,
+                            50+(((specgram_wid-70)*i)/segmentXCount)+3, specgram->height()-29+4); // 刻度线位置
+            myAxis.setPen(QPen(QBrush(QColor("#4A4A4A")), 1.0));  // X轴数字颜色
+            myAxis.drawText(QRectF(50+(((specgram_wid-70)*i)/segmentXCount), specgram->height()-25, 20, 30),
+                            QString::number(show_number)); // X轴数字位置
+        }
+        /*------画Y轴------*/
+        myAxis.setPen(QPen(QBrush(QColor("#BBBBBB")), 1.1));
+        myAxis.drawLine(47, 50, 47, specgram->height()-30); //Y轴
+        int segmentYCount = 4;
+        for (int i=0; i<segmentYCount+1; i++) {
+            int show_number = (fs/nfft_)*1000*(segmentYCount - i)/segmentYCount;
+            myAxis.setPen(QPen(QBrush(QColor("#BBBBBB")), 1.0)); // 设置Y轴刻度线颜色
+            myAxis.drawLine(43, 50+(specgram->height()-88)*i/segmentYCount+7,
+                            47, 50+(specgram->height()-88)*i/segmentYCount+7);
+            myAxis.setPen(QPen(QBrush(QColor("#4A4A4A")), 1.0));  // Y轴数字颜色
+            myAxis.drawText(QRectF(7, 50+(specgram->height()-88)*i/segmentYCount, 32, 30),
+                            Qt::AlignRight, QString::number(show_number)); // Y轴数字位置
+        }
+    }
+    /*========================画滚动条======================*/
+    if(watched==timeScroll && event->type()==QEvent::Paint)
+    {
+        QPainter scroll(timeScroll);
+        scroll.setPen(Qt::NoPen);
+        scroll.setBrush(QColor("#FFFFFF"));
+        double x = musicPercent * timeScroll->width();
+        scroll.drawRect(x,0,2,timeScroll->height());
+
+    }
+    if(watched==timeScroll2 && event->type()==QEvent::Paint)
+    {
+        QPainter scroll(timeScroll2);
+        scroll.setPen(Qt::NoPen);
+        scroll.setBrush(QColor("#000000"));
+        double x = musicPercent * timeScroll2->width();
+        scroll.drawRect(x,0,2,timeScroll->height());
     }
     return  QWidget::eventFilter(watched, event);
 }
@@ -541,11 +622,12 @@ void PageTwo::drawSpecgram(QImage &image, QList<qint16> &data)
 {
     //    image.setPixel(i,100,qRgb(255,255,255));
     int dataLength_ = data.size();
-    int nfft_ = 4410;
-    int overlap_ = 2205;
+    //    int fs = 44100;
+    //    int nfft_ = 4410;
+    int overlap_ = nfft_/2;
     int stepWidth_ = nfft_ - overlap_;
     int numFrame_ = (dataLength_- nfft_ + stepWidth_) / stepWidth_;
-    int imageHeight = 1500;
+    //    int imageHeight = 1000;
     int imageWeight = numFrame_;
     qDebug() <<"帧数："<< numFrame_;
 
@@ -583,7 +665,7 @@ void PageTwo::drawSpecgram(QImage &image, QList<qint16> &data)
             if (testMax < value) testMax = value;
             if (testMin > value) testMin = value;
             myColorMap(value, color);
-            image.setPixel(i, imageHeight-k-1, color);
+            image.setPixel(i, imageHeight-k-1, color);  //对每一个点着色
 
         }
     }

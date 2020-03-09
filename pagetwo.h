@@ -55,7 +55,14 @@ private:
     int testMin = INT_MAX;
     QImage image;
     QPixmap *pixmap;
+    int timeFreAxisXScale=0;
+    int fs = 44100;
+    int nfft_ = 4410;
+    int imageHeight = 1000;
+    double musicPercent;
 
+    QWidget *timeScroll;
+    QWidget *timeScroll2;
 
     QFont logoIconFont;
     QString voiceUrl;
