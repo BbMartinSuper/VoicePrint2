@@ -25,6 +25,7 @@
 #include <float.h>
 #include <QTimer>
 #include <QDateTime>
+#include <sqlconnection.h>
 
 namespace Ui {
 class PageTwo;

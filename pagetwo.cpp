@@ -32,6 +32,9 @@ PageTwo::PageTwo(QWidget *parent) :
     logoIconFont = QFont(logoFontName);
     logoIconFont.setPixelSize(30);
 
+    /*初始化数据库*/
+    creatConnection();
+
 
     /*------------------------------时频图--------------------------------*/
     ui->cardTimeFre->setTitle("时频图");
@@ -255,7 +258,7 @@ PageTwo::PageTwo(QWidget *parent) :
         ui->playerSlider->setValue(position);
         ui->currentTime->setText(formatTime(position));
         musicPercent = (double)position/mplayer->duration();
-        qDebug() << musicPercent;
+//        qDebug() << musicPercent;
         update();
         if (position>=mplayer->duration()) resetPlayer(*mplayer);
     });
@@ -666,6 +669,9 @@ void PageTwo::drawSpecgram(QImage &image, QList<qint16> &data)
             if (testMin > value) testMin = value;
             myColorMap(value, color);
             image.setPixel(i, imageHeight-k-1, color);  //对每一个点着色
+
+        }
+
 
         }
     }

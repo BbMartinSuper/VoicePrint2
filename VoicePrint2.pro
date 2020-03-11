@@ -7,6 +7,7 @@
 QT       += core gui
 QT += multimedia
 QT += charts
+QT += sql
 greaterThan(QT_MAJOR_VERSION, 4): QT += widgets
 
 TARGET = VoicePrint2
@@ -40,7 +41,8 @@ HEADERS += \
         navigationbar.h \
         pagehome.h \
         pagetwo.h \
-        samplecount.h
+        samplecount.h \
+        sqlconnection.h
     fftw-3.3.5-dll64/fftw3.h
 
 

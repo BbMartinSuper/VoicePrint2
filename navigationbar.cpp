@@ -94,8 +94,8 @@ void NavigationBar::paintEvent(QPaintEvent *)
         /*绘制父节点的文字*/
         if (fatherItems.contains(str)) {
             if (count==currentIndex) painter.setPen("#FFFFFF");  // 选中时，字体颜色设置为白色
-            else painter.setPen("#9F9F9F");
-            painter.setFont(itemFont);
+            else painter.setPen("#3979b2");
+            painter.setFont(QFont("黑体", 11));
             painter.drawText(QRect(30, count * rowHeight+20, width()-30, rowHeight), Qt::AlignVCenter | Qt::AlignLeft, str);
             /*绘制父节点是否展开时的加减号提示*/
             painter.setFont(QFont("黑体", 13));
