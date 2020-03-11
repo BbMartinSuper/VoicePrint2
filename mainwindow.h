@@ -49,7 +49,7 @@ private:
 
 
     bool isWinMax=false;
-    bool mouse_press;
+    bool mouse_press=false;
     QPoint pos;
     void resizeEvent(QResizeEvent*);
 

@@ -22,7 +22,8 @@ PageTwo::PageTwo(QWidget *parent) :
 
     /*读个文件*/
     voiceUrl = "D:\\2019年12月8日\\A02-20000227110540.wav";
-    //    voiceUrl = "D:\\Code\\QT\\VoicePrint\\image\\music\\test.wav";
+//    voiceUrl = "F:\\风机项目转接的材料\\海子洼风场数据by许浩\\原始数据\\wav\\A02-20190816171458.wav";
+//    voiceUrl = "D:\\Code\\QT\\VoicePrint\\image\\music\\test.wav";
     QList<qint16> initdata;  // 声音波形文件
     ReadWav(voiceUrl, initdata);
 
@@ -32,8 +33,35 @@ PageTwo::PageTwo(QWidget *parent) :
     logoIconFont = QFont(logoFontName);
     logoIconFont.setPixelSize(30);
 
+    /*========================数据库操作=========================*/
     /*初始化数据库*/
-    creatConnection();
+    if (!creatConnection())  qDebug()<<"数据库没打开！";
+    /*查询表*/
+    QSqlDatabase db = QSqlDatabase::database("voicePrint");
+    QSqlQuery query(db);
+//    query.exec("SELECT * FROM blades");
+//    while(query.next())
+//    {
+//        QString id = query.value(0).toString();
+//        QString info = query.value(2).toString();
+//        qDebug() << id << info;
+//    }
+    QSqlQueryModel *model = new QSqlQueryModel(this);
+    model->setQuery("select date, info, isNormal, duration, fs, machine, url from blades", db);
+//    model->setHeaderData(0, Qt::Horizontal, "id");
+    model->setHeaderData(0, Qt::Horizontal, "日期");
+    model->setHeaderData(1, Qt::Horizontal, "文件描述");
+    model->setHeaderData(2, Qt::Horizontal, "类型");
+    model->setHeaderData(3, Qt::Horizontal, "时长");
+    model->setHeaderData(4, Qt::Horizontal, "采样率");
+    model->setHeaderData(5, Qt::Horizontal, "备注");
+    QTableView *view = new QTableView(ui->cardList);
+    ui->cardListLayout->addWidget(view);
+//    view->setFixedSize(500, 230);
+    view->setModel(model);
+    view->setSelectionBehavior(QAbstractItemView::SelectRows);
+    view->hideColumn(6);
+
 
 
     /*------------------------------时频图--------------------------------*/
@@ -52,7 +80,7 @@ PageTwo::PageTwo(QWidget *parent) :
     specgram->setContentsMargins(50, 50, 10, 30);
     /*安装事件过滤器*/
     specgram->installEventFilter(this);
-//        specgram->setStyleSheet("background-color: rgba(255,0,0,25);"); // 滚动条Widget所在位置test
+    //        specgram->setStyleSheet("background-color: rgba(255,0,0,25);"); // 滚动条Widget所在位置test
     /*画滑动播放条*/
     QHBoxLayout *timeScrollLayout = new QHBoxLayout(specgram);
     //    QWidget *timeScroll = new QWidget();
@@ -60,7 +88,7 @@ PageTwo::PageTwo(QWidget *parent) :
     timeScrollLayout->setContentsMargins(0,0,0,0);
     timeScrollLayout->addWidget(timeScroll);
     timeScroll->installEventFilter(this);
-//    timeScroll->setStyleSheet("background-color: rgba(255,0,0,130)");
+    //    timeScroll->setStyleSheet("background-color: rgba(255,0,0,130)");
 
 
     /**********----------------------时域波形-----------------------**********/
@@ -110,7 +138,7 @@ PageTwo::PageTwo(QWidget *parent) :
     timeScrollLayout2->addWidget(timeScroll2);
     timeScroll2->installEventFilter(this);
     timeScroll2->raise();
-//    setWindowFlags(Qt::WindowStaysOnTopHint)
+    //    setWindowFlags(Qt::WindowStaysOnTopHint)
 
 
 
@@ -258,7 +286,7 @@ PageTwo::PageTwo(QWidget *parent) :
         ui->playerSlider->setValue(position);
         ui->currentTime->setText(formatTime(position));
         musicPercent = (double)position/mplayer->duration();
-//        qDebug() << musicPercent;
+        //        qDebug() << musicPercent;
         update();
         if (position>=mplayer->duration()) resetPlayer(*mplayer);
     });
@@ -301,9 +329,38 @@ PageTwo::PageTwo(QWidget *parent) :
         ui->cardTimeFreLayout->setAlignment(Qt::AlignCenter);
         specgram->setPixmap(*pixmap);
 
-        /*---------重置播放列表---------*/
-        mplayer->setMedia(QUrl::fromLocalFile(filename));
-        resetPlayer(*mplayer);
+
+
+    });
+
+    /*----------------选择列表里的文件后----------------*/
+    connect(view->selectionModel(), &QItemSelectionModel::currentRowChanged, this, [=](QModelIndex currentIndex, QModelIndex prevIndex){
+        if (currentIndex!=prevIndex)
+        {
+            auto url = model->data(model->index(currentIndex.row(), 6)).toString();
+            /*--------重画时域波形--------*/
+            QList<qint16> rawdata;
+            ReadWav(url, rawdata);
+            chart->removeSeries(series);
+            series->clear();
+            for (int i=0; i<initdata.size(); i++)
+            {
+                *series << QPointF(i, rawdata[i]);
+            }
+            chartView->resize(chartView->size()+QSize(1, 1));
+            chartView->resize(chartView->size()-QSize(1, 1));
+            chart->addSeries(series);
+            /*-------重画时频图------------*/
+            drawSpecgram(image, rawdata);
+            pixmap->convertFromImage(image);
+            ui->cardTimeFreLayout->addWidget(specgram);
+            ui->cardTimeFreLayout->setAlignment(Qt::AlignCenter);
+            specgram->setPixmap(*pixmap);
+            /*---------重置播放列表---------*/
+            mplayer->setMedia(QUrl::fromLocalFile(url));
+            resetPlayer(*mplayer);
+
+        }
 
     });
 
@@ -329,7 +386,7 @@ void PageTwo::resizeEvent(QResizeEvent *)
     int hei = wid*261/743;
     picture->setFixedSize(wid, hei); // 细节图的自适应
     specgram->setFixedSize(wid, hei*1.1); // 时频图的自适应
-//    timeScroll->setFixedSize(wid, hei*1.1);
+    //    timeScroll->setFixedSize(wid, hei*1.1);
 }
 
 bool PageTwo::eventFilter(QObject *watched, QEvent *event)
@@ -373,7 +430,7 @@ bool PageTwo::eventFilter(QObject *watched, QEvent *event)
         myAxis.drawLine(49, 50, 49, specgram->height()-30); //Y轴
         int segmentYCount = 4;
         for (int i=0; i<segmentYCount+1; i++) {
-            int show_number = (fs/nfft_)*1000*(segmentYCount - i)/segmentYCount;
+            int show_number = (fs/nfft_)*imageHeight*(segmentYCount - i)/segmentYCount;
             myAxis.setPen(QPen(QBrush(QColor("#BBBBBB")), 1.0)); // 设置Y轴刻度线颜色
             myAxis.drawLine(43, 50+(specgram->height()-88)*i/segmentYCount+7,
                             47, 50+(specgram->height()-88)*i/segmentYCount+7);
@@ -602,8 +659,8 @@ void PageTwo::myfft(QList<double> &data, QList<double> &fft)
     }
     p = fftw_plan_dft_1d(N, in, out, FFTW_FORWARD, FFTW_ESTIMATE);
     fftw_execute(p); /* repeat as needed*/
-    double maxFFT=DBL_MIN;
-    double minFFT=DBL_MAX;
+    //    double maxFFT=DBL_MIN;
+    //    double minFFT=DBL_MAX;
     for(j = 0;j < N; j++)
     {
         double real = out[j][0];
@@ -611,10 +668,11 @@ void PageTwo::myfft(QList<double> &data, QList<double> &fft)
         double temp = sqrt(real*real + img*img);
         temp = 10 * log10(temp); //转换为dB
         fft.append(temp);
-        if (maxFFT<temp) maxFFT=temp;
-        if (minFFT>temp) minFFT=temp;
+//        qDebug()<<temp;
+        if (testMax<temp) testMax=temp;
+        if (testMin>temp) testMin=temp;
     }
-    //    qDebug()<<"max:"<<maxFFT<<"，min:"<<minFFT;
+//        qDebug()<<"max:"<<testMax<<"，min:"<<testMin;
     fftw_destroy_plan(p);
     fftw_free(in);
     fftw_free(out);
@@ -665,15 +723,10 @@ void PageTwo::drawSpecgram(QImage &image, QList<qint16> &data)
         for (int k=0; k<imageHeight; ++k) {
             QRgb color;
             int value = (int)dataFrameFFT[k];
-            if (testMax < value) testMax = value;
-            if (testMin > value) testMin = value;
             myColorMap(value, color);
             image.setPixel(i, imageHeight-k-1, color);  //对每一个点着色
-
         }
 
-
-        }
     }
     qDebug() << "MAX:" << testMax << "，    MIN:" <<testMin;
 }
@@ -693,8 +746,8 @@ void RGB_to_HSL(double &R, double &G, double &B)
 void PageTwo::myColorMap(int &value, QRgb &rgb)
 {
 
-    double m_minBound = -4;
-    double m_maxBound = 60;
+    double m_minBound = -9;
+    double m_maxBound = 68;
     const double vii = (value-m_minBound)/(m_maxBound-m_minBound);
     //    qDebug() << vii;
     double H1 = 39, S1 = 5, L1 = 38;  // 深紫 输入RGB值，输出HSV值
@@ -710,6 +763,7 @@ void PageTwo::myColorMap(int &value, QRgb &rgb)
     RGB_to_HSL(H5, S5, L5);
     RGB_to_HSL(H6, S6, L5);
     double  c1=0.45, c2=0.48, c3=0.75;
+//    double  c1=0.55, c2=0.78, c3=0.95;
 
 
     double H=H1, S=S1, L=L1;

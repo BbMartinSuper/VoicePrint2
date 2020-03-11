@@ -26,6 +26,9 @@
 #include <QTimer>
 #include <QDateTime>
 #include <sqlconnection.h>
+#include <QTableView>
+#include <QSqlTableModel>
+#include <QSqlDatabase>
 
 namespace Ui {
 class PageTwo;
@@ -59,7 +62,7 @@ private:
     int timeFreAxisXScale=0;
     int fs = 44100;
     int nfft_ = 4410;
-    int imageHeight = 1000;
+    int imageHeight = 1100;
     double musicPercent;
 
     QWidget *timeScroll;
