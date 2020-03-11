@@ -49,7 +49,7 @@ PageTwo::PageTwo(QWidget *parent) :
     specgram->setContentsMargins(50, 50, 10, 30);
     /*安装事件过滤器*/
     specgram->installEventFilter(this);
-    //    specgram->setStyleSheet("background-color: rgba(255,0,0,25);");
+//        specgram->setStyleSheet("background-color: rgba(255,0,0,25);"); // 滚动条Widget所在位置test
     /*画滑动播放条*/
     QHBoxLayout *timeScrollLayout = new QHBoxLayout(specgram);
     //    QWidget *timeScroll = new QWidget();
@@ -350,7 +350,7 @@ bool PageTwo::eventFilter(QObject *watched, QEvent *event)
         /*------画X轴-------*/
         myAxis.setFont(QFont("微软雅黑", 6));
         myAxis.setPen(QPen(QBrush(QColor("#BBBBBB")), 1.2));
-        myAxis.drawLine(47, specgram->height()-29,
+        myAxis.drawLine(49, specgram->height()-29,
                         specgram->width()-10, specgram->height()-29); // X轴
         myAxis.drawText(QRectF(510,0,20,30), "???");
         int segmentXCount = 11;
@@ -367,7 +367,7 @@ bool PageTwo::eventFilter(QObject *watched, QEvent *event)
         }
         /*------画Y轴------*/
         myAxis.setPen(QPen(QBrush(QColor("#BBBBBB")), 1.1));
-        myAxis.drawLine(47, 50, 47, specgram->height()-30); //Y轴
+        myAxis.drawLine(49, 50, 49, specgram->height()-30); //Y轴
         int segmentYCount = 4;
         for (int i=0; i<segmentYCount+1; i++) {
             int show_number = (fs/nfft_)*1000*(segmentYCount - i)/segmentYCount;
@@ -394,8 +394,8 @@ bool PageTwo::eventFilter(QObject *watched, QEvent *event)
         QPainter scroll(timeScroll2);
         scroll.setPen(Qt::NoPen);
         scroll.setBrush(QColor("#000000"));
-        double x = musicPercent * timeScroll2->width();
-        scroll.drawRect(x,0,2,timeScroll->height());
+        double x = musicPercent * timeScroll2->width()*0.85-2;
+        scroll.drawRect(x+50, 28, 2, timeScroll->height()-10);
     }
     return  QWidget::eventFilter(watched, event);
 }
