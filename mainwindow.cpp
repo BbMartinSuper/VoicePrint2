@@ -6,7 +6,7 @@ MainWindow::MainWindow(QWidget *parent) :
     ui(new Ui::MainWindow)
 {
     ui->setupUi(this);
-//    this->setWindowFlag(Qt::FramelessWindowHint);
+    this->setWindowFlag(Qt::FramelessWindowHint);
     ui->center->setStyleSheet("#center{background-color: white;}");
 
     QGraphicsDropShadowEffect *Shadow = new QGraphicsDropShadowEffect(this);

@@ -33,7 +33,7 @@ PageTwo::PageTwo(QWidget *parent) :
     logoIconFont = QFont(logoFontName);
     logoIconFont.setPixelSize(30);
 
-    /*========================数据库操作=========================*/
+    /*==========================================数据库操作==============================================*/
     /*初始化数据库*/
     if (!creatConnection())  qDebug()<<"数据库没打开！";
     /*查询表*/
@@ -61,11 +61,58 @@ PageTwo::PageTwo(QWidget *parent) :
     view->setModel(model);
     view->setSelectionBehavior(QAbstractItemView::SelectRows);
     view->hideColumn(6);
+    view->setStyleSheet("QScrollBar:vertical{"
+                        "background:#FFFFFF;"
+                        "padding-top: 0px;"
+                        "padding-bottom:0px;"
+                        "padding-left:4px;" // 左预留
+                        "padding-right:4px;"  // 右预留
+                        "border: 0px"
+                        "}"
+                        "QScrollBar::horizontal{"
+                        "background: white;"
+                        "padding: 4px, 4px, 0px, 0px;"
+                        "border: 0px;"
+                        "}"
+                        "QScrollBar::handle{"
+                        "background: #cadce7;" // 滑块颜色
+                        "border-radius:6px;"
+                        "min-height:50px;"
+                        "}"
+                        "QScrollBar::handle:vertical:hover{"
+                        "background: #4ea0ea;"
+                        "}"
+                        "QScrollBar::add-line{"
+                        "border-style:outset;"
+                        "}"
+                        "QScrollBar::sub-line{"
+                        "border:0px;"
+                        "}"
+                        "QTableView {"
+                        "color: #3a3a3a;" //表格内文字颜色
+                        "gridline-color:white;" //表格内框颜色
+                        "background-color: white;"
+                        "alternate-background-color: #f5f5f5;" // 奇偶行颜色
+                        "selection-color: white;" //选中时颜色
+                        "selection-background-color: #4ea0ea;"  //选中的背景色
+                        "border: 0px;"
+                        "padding: 2px 4px;"
+                        "height: 20;"
+                        "}"
+                        "QHeaderView{"
+                        "color: #5b5b5b;"
+                        "font: bold 8pt;"
+                        "background-color: white;"
+                        "border: 0px;"
+                        "}");
+    view->setFont(QFont("微软雅黑", 8));
+    view->setAlternatingRowColors(true);
+    view->resizeRowsToContents();
 
 
 
     /*------------------------------时频图--------------------------------*/
-    ui->cardTimeFre->setTitle("时频图");
+    ui->cardTimeFre->setTitle("时频图像");
     ui->cardTimeFre->setMiniSize(270-5, 245-20);
 
     drawSpecgram(image, initdata);
@@ -412,7 +459,7 @@ bool PageTwo::eventFilter(QObject *watched, QEvent *event)
         myAxis.setPen(QPen(QBrush(QColor("#BBBBBB")), 1.2));
         myAxis.drawLine(49, specgram->height()-29,
                         specgram->width()-10, specgram->height()-29); // X轴
-        myAxis.drawText(QRectF(510,0,20,30), "???");
+//        myAxis.drawText(QRectF(510,0,20,30), "???");
         int segmentXCount = 11;
         int specgram_wid = specgram->width();
         for (int i=0; i<segmentXCount+1; i++) {
