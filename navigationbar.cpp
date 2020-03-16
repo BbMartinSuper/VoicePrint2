@@ -115,7 +115,7 @@ void NavigationBar::paintEvent(QPaintEvent *)
             if (count==currentIndex) painter.setPen("#FFFFFF");  // 选中时，字体颜色设置为白色
             else painter.setPen("#1A1718");
             painter.setFont(QFont("微软雅黑", 11));
-            painter.drawText(QRect(20, count * rowHeight+20, width()-20, rowHeight), Qt::AlignVCenter | Qt::AlignHCenter, str);
+            painter.drawText(QRect(width()*0.2+35, count * rowHeight+20, width()-20, rowHeight), Qt::AlignVCenter | Qt::AlignLeft, str);
             painter.setFont(logoIconFont);
             // 子节点图标
             painter.drawText(QRect(width()*0.2, count * rowHeight+20, width()-30, rowHeight), Qt::AlignVCenter | Qt::AlignLeft, QChar(logoList[str]));

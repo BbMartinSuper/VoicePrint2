@@ -88,6 +88,12 @@ PageTwo::PageTwo(QWidget *parent) :
                         "QScrollBar::sub-line{"
                         "border:0px;"
                         "}"
+                        "QScrollBar::sub-page{"
+                        "background: white;"
+                        "}"
+                        "QScrollBar::add-page{"
+                        "background:white;"
+                        "}"
                         "QTableView {"
                         "color: #3a3a3a;" //表格内文字颜色
                         "gridline-color:white;" //表格内框颜色
@@ -225,6 +231,7 @@ PageTwo::PageTwo(QWidget *parent) :
                                     "#playerSlider::sub-page{"
                                     "height: 3px;"
                                     "background: qlineargradient(spread:pad, x1:0, y1:0, x2:1, y2:0, stop:0 #71ff96, stop:0.5 #4eeae8, stop:1 #4ea0ea);"
+//                                    "background: qlineargradient(spread:pad, x1:0, y1:0, x2:1, y2:0, stop:0 #ff35f3, stop:0.5 #71ff96, stop:1 #4ea0ea);"
                                     "}"
                                     "#playerSlider::add-page{"
                                     "height: 2px;"

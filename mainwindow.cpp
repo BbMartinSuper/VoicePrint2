@@ -113,8 +113,8 @@ MainWindow::MainWindow(QWidget *parent) :
                   "}"
                   "QScrollBar:vertical{"
                   "background: #f0f0f0;"
-                  "padding-left:3px;"
-                  "padding-right:3px;"
+                  "padding-left:6px;"
+                  "padding-right:0px;"
                   "border: none;"
                   "}"
                   "QScrollBar::handle{"
@@ -186,13 +186,10 @@ MainWindow::MainWindow(QWidget *parent) :
 
 void MainWindow::resizeEvent(QResizeEvent *)
 {
-    //    qDebug() << ui->center->size() * 0.85;
-    //    double wid = (double)ui->center->size();
-    int rightWid = ui->center->width() * 0.86;
-    bladePage->setFixedWidth(rightWid);
-    int navWid = width() - rightWid;  // 右边漏条缝的原因在这！！绝对不能再多减10！
+    int scrollWid = width()*0.148;
+    int navWid = scrollWid-10;
     nav->setWidth(navWid);
-    //    qDebug() << "navWid：" << navWid;
+    ui->scrollArea->setFixedWidth(scrollWid);
 
 }
 
