@@ -79,7 +79,7 @@ PageTwo::PageTwo(QWidget *parent) :
                         "border-radius:6px;"
                         "min-height:50px;"
                         "}"
-                        "QScrollBar::handle:vertical:hover{"
+                        "QScrollBar::handle:hover{"
                         "background: #4ea0ea;"
                         "}"
                         "QScrollBar::add-line{"

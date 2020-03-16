@@ -98,12 +98,53 @@ MainWindow::MainWindow(QWidget *parent) :
 
     /*---------------------------导航栏nav-----------------------*/
     nav = new NavigationBar;
-    nav->addItem({"风电机组", "风机叶片", "变桨系统", "偏航系统", "主齿轮箱"});
-    nav->addItem({"轴承", "未知分类"});
-    nav->addItem({"金刚石顶锤", "未知分类"});
+    nav->addItem({"风力发电", "风机叶片", "变桨系统", "偏航系统", "主齿轮箱"});
+    nav->addItem({"军事领域", "直升机旋翼", "潜艇螺旋桨", "UUV"});
+    nav->addItem({"工业加工", "金刚石顶锤", "机床"});
+    nav->addItem({"交通运输", "火车滚动轴承", "高电受电弓", "火车通过"});
+    nav->addItem({"自然界动物", "羊", "鸟", "狗", "鲸鱼"});
+    nav->addItem({"人", "婴儿", "老人", "感冒", "敲击"});
+    nav->addItem({"自然环境", "风", "雷电", "下雨"});
     ui->centerLayout->setAlignment(Qt::AlignLeft);
-    ui->centerLayout->addWidget(nav,  Qt::AlignLeft);
+    //    ui->centerLayout->addWidget(nav,  Qt::AlignLeft);
+    ui->scrollArea->setWidget(nav);
+    setStyleSheet("QScrollArea{"
+                  "border: none;"
+                  "}"
+                  "QScrollBar:vertical{"
+                  "background: #f0f0f0;"
+                  "padding-left:3px;"
+                  "padding-right:3px;"
+                  "border: none;"
+                  "}"
+                  "QScrollBar::handle{"
+                  "background: #cadce7;"
+                  "border-radius: 6px;"
+                  "min-height: 50px;"
+                  "}"
+                  "QScrollBar::handle:hover{"
+                  "background: #4ea0ea;"
+                  "}"
+                  "QScrollBar::add-line{"
+                  "border: none;"
+                  "}"
+                  "QScrollBar::sub-line{"
+                  "border: none;"
+                  "}"
+                  "QScrollBar::sub-page{"
+                  "background: #f0f0f0;"
+                  "}"
+                  "QScrollBar::add-page{"
+                  "background: #f0f0f0;"
+                  "}");
+    ui->scrollArea->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
 
+
+//    ui->scrollArea->setBackgroundRole(QPalette::Dark);
+
+//    nav->setStyleSheet("QScrollBar:vertical{"
+//                       "background-color: red;"
+//                       "}");
 
     /*---------------------------实现导航栏切换功能------------------------------*/
 
@@ -112,34 +153,34 @@ MainWindow::MainWindow(QWidget *parent) :
     /*新建【风电机组】页面*/
     homeWT = new PageHome;
     homeWT->setSizePolicy(QSizePolicy::Expanding,QSizePolicy::Expanding);
-    ui->centerLayout->addWidget(homeWT,  Qt::AlignLeft);
+    ui->centerRightLayout->addWidget(homeWT,  Qt::AlignLeft);
     homeWT->hide();
 
     /*新建【风机叶片】页面*/
     bladePage = new PageTwo;
     bladePage->setSizePolicy(QSizePolicy::Expanding,QSizePolicy::Expanding);
     //    bladePage->setFixedWidth(2000);
-    ui->centerLayout->addWidget(bladePage,  Qt::AlignLeft);
-    ui->centerLayout->setSpacing(0);
+    ui->centerRightLayout->addWidget(bladePage,  Qt::AlignLeft);
+    ui->centerRightLayout->setSpacing(0);
     //    bladePage->hide();
 
     /*切换*/
     connect(nav, &NavigationBar::currentItemChanged, this, [=](QString &item){
-        //        qDebug() << item;
-        if (item=="风电机组") {
+        qDebug() << item;
+        if (item=="风力发电") {
             homeWT->show();
             bladePage->hide();
-            ui->centerLayout->setSpacing(20);
+            ui->centerRightLayout->setSpacing(20);
 
         }
         if (item=="风机叶片") {
             homeWT->hide();
             bladePage->show();
-            ui->centerLayout->setSpacing(0);
+            ui->centerRightLayout->setSpacing(0);
         }
 
     });
-    ui->centerLayout->setAlignment(Qt::AlignLeft);
+    ui->centerRightLayout->setAlignment(Qt::AlignLeft);
 }
 
 
@@ -151,7 +192,7 @@ void MainWindow::resizeEvent(QResizeEvent *)
     bladePage->setFixedWidth(rightWid);
     int navWid = width() - rightWid;  // 右边漏条缝的原因在这！！绝对不能再多减10！
     nav->setWidth(navWid);
-//    qDebug() << "navWid：" << navWid;
+    //    qDebug() << "navWid：" << navWid;
 
 }
 

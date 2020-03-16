@@ -48,6 +48,7 @@ private:
     QMap<QString, bool> isUnfold;  // 父节点是否展开
     QMap<QString, QList<QString>> childrenItems; // 记录每个父节点拥有哪些子节点
     int init=0;
+    int allHeight=0;
 
     QString currentItem;  // 当前选中的标签（文字）
     int currentIndex;  // 当前选中的标签（数字）

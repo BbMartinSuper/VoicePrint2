@@ -31,6 +31,7 @@ void NavigationBar::addItem(const QList<QString> &titleList)
 {
     /*初始化父节点集合*/
     fatherItems << titleList[0];
+    allHeight += 1;
 
     /*初始化childrenItems记录每个父节点拥有的子节点名字*/
     if (titleList.size()<=1){
@@ -40,6 +41,7 @@ void NavigationBar::addItem(const QList<QString> &titleList)
         QList<QString> childrenList = titleList;
         childrenList.removeAt(0);
         childrenItems.insert(titleList[0], childrenList);
+        allHeight += titleList.size();
     }
 
     /*默认只展开第一个(初始化isUnfold)*/
@@ -73,6 +75,7 @@ void NavigationBar::paintEvent(QPaintEvent *)
     painter.setPen(Qt::NoPen);
     painter.setBrush(QColor(backgroundColor));
     painter.drawRect(QRect(0, 0, width(), height()));
+    setFixedHeight((listItems.size())*rowHeight + 50);
 
 
     /********************************* 画每个小格子 *****************************/
