@@ -427,7 +427,7 @@
           </layout>
          </item>
          <item>
-          <widget class="QPushButton" name="btnVolume">
+          <widget class="VolumeButton" name="btnVolume">
            <property name="cursor">
             <cursorShape>PointingHandCursor</cursorShape>
            </property>
@@ -450,6 +450,11 @@
    <extends>QWidget</extends>
    <header>cardtag.h</header>
    <container>1</container>
+  </customwidget>
+  <customwidget>
+   <class>VolumeButton</class>
+   <extends>QToolButton</extends>
+   <header>volumebutton.h</header>
   </customwidget>
  </customwidgets>
  <resources/>

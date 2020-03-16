@@ -8,6 +8,7 @@ QT       += core gui
 QT += multimedia
 QT += charts
 QT += sql
+QT += winextras
 greaterThan(QT_MAJOR_VERSION, 4): QT += widgets
 
 TARGET = VoicePrint2
@@ -33,7 +34,8 @@ SOURCES += \
         navigationbar.cpp \
         pagehome.cpp \
         pagetwo.cpp \
-        samplecount.cpp
+        samplecount.cpp \
+        volumebutton.cpp
 
 HEADERS += \
         cardtag.h \
@@ -42,7 +44,8 @@ HEADERS += \
         pagehome.h \
         pagetwo.h \
         samplecount.h \
-        sqlconnection.h
+        sqlconnection.h \
+        volumebutton.h
     fftw-3.3.5-dll64/fftw3.h
 
 

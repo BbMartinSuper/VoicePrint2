@@ -241,7 +241,7 @@ PageTwo::PageTwo(QWidget *parent) :
                                     "width: 10px;"
                                     "height: 8px;"
                                     "background: #54a2ea;"
-                                    "margin: -6px 0px -6px 0px;"
+//                                    "margin: -6px 0px -6px 0px;"
                                     "border-radius: 4px;"
                                     "margin: -4px, -4px, -6px, -6px;"
                                     "}");
@@ -288,6 +288,7 @@ PageTwo::PageTwo(QWidget *parent) :
                                  "}");
     ui->btnVolume->setFont(logoIconFont);
     ui->btnVolume->setText(QChar(0xe900));
+    connect(ui->btnVolume, &VolumeButton::volumeChanged, mplayer, &QMediaPlayer::setVolume);
 
     ui->currentTime->setText("00:00");
     ui->currentTime->setStyleSheet("color: #525356;");
