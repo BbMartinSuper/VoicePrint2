@@ -294,13 +294,6 @@
                  </widget>
                 </item>
                 <item>
-                 <widget class="QLabel" name="machineID">
-                  <property name="text">
-                   <string>机组</string>
-                  </property>
-                 </widget>
-                </item>
-                <item>
                  <widget class="QLabel" name="date">
                   <property name="text">
                    <string>日期</string>

@@ -3,27 +3,20 @@
 sql::sql()
 {
     creatConnection();
+
 }
 
-bool creatConnection()
+bool sql::creatConnection()
 {
-    /*-------------永久数据库------------*/
-    QSqlDatabase db = QSqlDatabase::addDatabase("QSQLITE", "voicePrint");
-    db.setDatabaseName("voicePrint_db.db");    //如果本目录下没有该文件,则会在本目录下生成,否则连接该文件
-    //    qDebug() << QApplication::applicationDirPath();
-    if (!db.open())
-    {
-        qDebug() << "Cannot open database. 无法打开数据库。";
-        return false;
-    }
     /*--------------临时数据库-----------*/
-    tempDb = QSqlDatabase::addDatabase("QSQLITE", "temp");
+    tempDb = QSqlDatabase::addDatabase("QSQLITE", "connection");
     tempDb.setDatabaseName(":memory:");
     if (!tempDb.open())
     {
         qDebug()<<"临时数据库打开失败啦！";
     }
-    QSqlQuery query(tempDb);
+//    QSqlQuery query(tempDb);
+    query = QSqlQuery(tempDb);
     query.exec("CREATE TABLE form"
                "(id INTEGER PRIMARY KEY AUTOINCREMENT,"
                "categoryPri VARCHAR,"
@@ -36,15 +29,10 @@ bool creatConnection()
                "memo VARCHAR,"
                "url VARCHAR)");
 
-
-    QString path = "D:/Code/QT/VoicePrint2/data";
-    getFileName(path);
-
-
     return true;
 }
 
-void getFileName(QString path)
+void sql::getFileName(QString path)
 {
     /*-----------------遍历文件夹---------------*/
     QDir dir(path);
@@ -54,7 +42,8 @@ void getFileName(QString path)
     QFileInfoList list = dir.entryInfoList(); //获取文件信息列表
 
 
-    QSqlQuery query(tempDb);
+//    QSqlDatabase tempDb = QSqlDatabase::addDatabase("temp");
+//    QSqlQuery query(tempDb);
 
     for (int i=0; i!=list.size(); i++)
     {
@@ -96,9 +85,9 @@ void getFileName(QString path)
 
 
             //            qDebug()<<_categoryPri<<" "<<_categorySub<<" "<<_date<<_info<<_isNormal<<_duration<<_fs<<_memo<<_url;
-            qDebug() << QString("【种类】%1，%2，【日期】%3，【描述】%4，【正常吗】%5，【时长】%6，【采样率】%7，【备注】%8")
-                        .arg(_categoryPri).arg(_categorySub).arg(_date).arg(_info)
-                        .arg(_isNormal).arg(_duration).arg(_fs).arg(_memo);
+//            qDebug() << QString("【种类】%1，%2，【日期】%3，【描述】%4，【正常吗】%5，【时长】%6，【采样率】%7，【备注】%8")
+//                        .arg(_categoryPri).arg(_categorySub).arg(_date).arg(_info)
+//                        .arg(_isNormal).arg(_duration).arg(_fs).arg(_memo);
         }
     }
 }

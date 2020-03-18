@@ -14,12 +14,16 @@ class sql
 {
 public:
     sql();
+    bool creatConnection();
+    void getFileName(QString path);
+    QSqlDatabase tempDb;
+    QSqlQuery query;
+
+
 private:
 };
 
-extern QSqlDatabase tempDb;
+//extern QSqlDatabase tempDb;
 
-bool creatConnection();
-void getFileName(QString path);
 
 #endif // SQL_H

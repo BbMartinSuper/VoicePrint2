@@ -22,8 +22,8 @@ PageTwo::PageTwo(QWidget *parent) :
 
     /*读个文件*/
     voiceUrl = "D:\\2019年12月8日\\A02-20000227110540.wav";
-//    voiceUrl = "F:\\风机项目转接的材料\\海子洼风场数据by许浩\\原始数据\\wav\\A02-20190816171458.wav";
-//    voiceUrl = "D:\\Code\\QT\\VoicePrint\\image\\music\\test.wav";
+    //    voiceUrl = "F:\\风机项目转接的材料\\海子洼风场数据by许浩\\原始数据\\wav\\A02-20190816171458.wav";
+    //    voiceUrl = "D:\\Code\\QT\\VoicePrint\\image\\music\\test.wav";
     QList<qint16> initdata;  // 声音波形文件
     ReadWav(voiceUrl, initdata);
 
@@ -34,22 +34,16 @@ PageTwo::PageTwo(QWidget *parent) :
     logoIconFont.setPixelSize(30);
 
     /*==========================================数据库操作==============================================*/
-    /*初始化数据库*/
-//    sql my_sqlite;
-    if (!creatConnection())  qDebug()<<"数据库没打开！";
-    /*查询表*/
-    QSqlDatabase db = QSqlDatabase::database("voicePrint");
-    QSqlQuery query(db);
-//    query.exec("SELECT * FROM blades");
-//    while(query.next())
-//    {
-//        QString id = query.value(0).toString();
-//        QString info = query.value(2).toString();
-//        qDebug() << id << info;
-//    }
+
+    /*-------初始化数据库--临时---------*/
+    sql tempSql;
+    QString path = "D:/Code/QT/VoicePrint2/data";
+    tempSql.getFileName(path);
+    /*-----------查询表----------*/
     QSqlQueryModel *model = new QSqlQueryModel(this);
-    model->setQuery("select date, info, isNormal, duration, fs, machine, url from blades", db);
-//    model->setHeaderData(0, Qt::Horizontal, "id");
+    model->setQuery("SELECT date, info, isNormal, duration, fs, memo, url FROM form "
+                    "WHERE categorySub=='风机叶片'", tempSql.tempDb);
+    //    model->setHeaderData(0, Qt::Horizontal, "id");
     model->setHeaderData(0, Qt::Horizontal, "日期");
     model->setHeaderData(1, Qt::Horizontal, "文件描述");
     model->setHeaderData(2, Qt::Horizontal, "类型");
@@ -58,10 +52,11 @@ PageTwo::PageTwo(QWidget *parent) :
     model->setHeaderData(5, Qt::Horizontal, "备注");
     QTableView *view = new QTableView(ui->cardList);
     ui->cardListLayout->addWidget(view);
-//    view->setFixedSize(500, 230);
     view->setModel(model);
     view->setSelectionBehavior(QAbstractItemView::SelectRows);
     view->hideColumn(6);
+
+
     view->setStyleSheet("QScrollBar:vertical{"
                         "background:#FFFFFF;"
                         "padding-top: 0px;"
@@ -232,7 +227,7 @@ PageTwo::PageTwo(QWidget *parent) :
                                     "#playerSlider::sub-page{"
                                     "height: 3px;"
                                     "background: qlineargradient(spread:pad, x1:0, y1:0, x2:1, y2:0, stop:0 #71ff96, stop:0.5 #4eeae8, stop:1 #4ea0ea);"
-//                                    "background: qlineargradient(spread:pad, x1:0, y1:0, x2:1, y2:0, stop:0 #ff35f3, stop:0.5 #71ff96, stop:1 #4ea0ea);"
+                                    //                                    "background: qlineargradient(spread:pad, x1:0, y1:0, x2:1, y2:0, stop:0 #ff35f3, stop:0.5 #71ff96, stop:1 #4ea0ea);"
                                     "}"
                                     "#playerSlider::add-page{"
                                     "height: 2px;"
@@ -242,7 +237,7 @@ PageTwo::PageTwo(QWidget *parent) :
                                     "width: 10px;"
                                     "height: 8px;"
                                     "background: #54a2ea;"
-//                                    "margin: -6px 0px -6px 0px;"
+                                    //                                    "margin: -6px 0px -6px 0px;"
                                     "border-radius: 4px;"
                                     "margin: -4px, -4px, -6px, -6px;"
                                     "}");
@@ -307,8 +302,6 @@ PageTwo::PageTwo(QWidget *parent) :
     ui->musicName->setText("XXXX故障");
     ui->windFarm->setFont(QFont("微软雅黑", 9));
     ui->windFarm->setText("XXX风场");
-    ui->machineID->setFont(QFont("微软雅黑", 9));
-    ui->machineID->setText("AXX机组");
     ui->date->setFont(QFont("微软雅黑", 9));
     ui->date->setText("20000202");
     ui->musicInfo->setStyleSheet("color: #525356;");
@@ -415,6 +408,21 @@ PageTwo::PageTwo(QWidget *parent) :
             /*---------重置播放列表---------*/
             mplayer->setMedia(QUrl::fromLocalFile(url));
             resetPlayer(*mplayer);
+            /*---------设置播放器标题--------*/
+            auto info = model->data(model->index(currentIndex.row(), 1)).toString();
+            auto memo = model->data(model->index(currentIndex.row(), 5)).toString();
+            auto date = model->data(model->index(currentIndex.row(), 0)).toString();
+            auto isNormal = model->data(model->index(currentIndex.row(), 2)).toString();
+            ui->musicName->setText(info);
+            ui->windFarm->setText(memo);
+            ui->date->setText(date);
+            if(isNormal=="正常") ui->musicLogo->setStyleSheet("background-color: #4ea0ea;"
+                                                            "border-radius: 10px;"
+                                                            "color: white;");
+            else ui->musicLogo->setStyleSheet("background-color: #eb4f50;"
+                                              "border-radius: 10px;"
+                                              "color: white;");
+
 
         }
 
@@ -468,7 +476,7 @@ bool PageTwo::eventFilter(QObject *watched, QEvent *event)
         myAxis.setPen(QPen(QBrush(QColor("#BBBBBB")), 1.2));
         myAxis.drawLine(49, specgram->height()-29,
                         specgram->width()-10, specgram->height()-29); // X轴
-//        myAxis.drawText(QRectF(510,0,20,30), "???");
+        //        myAxis.drawText(QRectF(510,0,20,30), "???");
         int segmentXCount = 11;
         int specgram_wid = specgram->width();
         for (int i=0; i<segmentXCount+1; i++) {
@@ -724,11 +732,11 @@ void PageTwo::myfft(QList<double> &data, QList<double> &fft)
         double temp = sqrt(real*real + img*img);
         temp = 10 * log10(temp); //转换为dB
         fft.append(temp);
-//        qDebug()<<temp;
+        //        qDebug()<<temp;
         if (testMax<temp) testMax=temp;
         if (testMin>temp) testMin=temp;
     }
-//        qDebug()<<"max:"<<testMax<<"，min:"<<testMin;
+    //        qDebug()<<"max:"<<testMax<<"，min:"<<testMin;
     fftw_destroy_plan(p);
     fftw_free(in);
     fftw_free(out);
@@ -819,7 +827,7 @@ void PageTwo::myColorMap(int &value, QRgb &rgb)
     RGB_to_HSL(H5, S5, L5);
     RGB_to_HSL(H6, S6, L5);
     double  c1=0.45, c2=0.48, c3=0.75;
-//    double  c1=0.55, c2=0.78, c3=0.95;
+    //    double  c1=0.55, c2=0.78, c3=0.95;
 
 
     double H=H1, S=S1, L=L1;
