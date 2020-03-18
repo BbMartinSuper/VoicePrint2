@@ -35,6 +35,7 @@ SOURCES += \
         pagehome.cpp \
         pagetwo.cpp \
         samplecount.cpp \
+        sql.cpp \
         volumebutton.cpp
 
 HEADERS += \
@@ -44,6 +45,7 @@ HEADERS += \
         pagehome.h \
         pagetwo.h \
         samplecount.h \
+        sql.h \
         sqlconnection.h \
         volumebutton.h
     fftw-3.3.5-dll64/fftw3.h

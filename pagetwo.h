@@ -25,10 +25,11 @@
 #include <float.h>
 #include <QTimer>
 #include <QDateTime>
-#include <sqlconnection.h>
+//#include <sqlconnection.h>
 #include <QTableView>
 #include <QSqlTableModel>
 #include <QSqlDatabase>
+#include <sql.h>
 
 namespace Ui {
 class PageTwo;

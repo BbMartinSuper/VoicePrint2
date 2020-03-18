@@ -35,6 +35,7 @@ PageTwo::PageTwo(QWidget *parent) :
 
     /*==========================================数据库操作==============================================*/
     /*初始化数据库*/
+//    sql my_sqlite;
     if (!creatConnection())  qDebug()<<"数据库没打开！";
     /*查询表*/
     QSqlDatabase db = QSqlDatabase::database("voicePrint");
