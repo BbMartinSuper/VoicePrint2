@@ -24,7 +24,7 @@ PageTwo::PageTwo(QWidget *parent) :
 //    voiceUrl = "D:\\2019年12月8日\\A02-20000227110540.wav";
     voiceUrl = "";;
     QList<qint16> initdata;  // 声音波形文件
-    ReadWav(voiceUrl, initdata);
+//    ReadWav(voiceUrl, initdata);
 
     /*初始化字体文件*/
     int logoFontId = QFontDatabase::addApplicationFont("..\\VPsystem\\resource\\font\\icomoon.ttf");
@@ -134,10 +134,10 @@ PageTwo::PageTwo(QWidget *parent) :
     /*初始化要播放的音乐*/
     mplayer = new QMediaPlayer(this);
     //    mplayer->setMedia(QUrl::fromLocalFile("D:\\Code\\QT\\VoicePrint\\image\\music\\test.wav"));
-    mplayer->setMedia(QUrl::fromLocalFile(voiceUrl));
-    mplayer->setVolume(30);
+//    mplayer->setMedia(QUrl::fromLocalFile(voiceUrl));
+//    mplayer->setVolume(100);
     mplayer->setNotifyInterval(50);
-    timeAxisX->setRange(0, mplayer->duration()/1000);
+    timeAxisX->setRange(0, 1);
 
     /*初始化QSS样式*/
     ui->playerSlider->setStyleSheet("#playerSlider::groove{"
@@ -249,7 +249,7 @@ PageTwo::PageTwo(QWidget *parent) :
             ui->btnPlay->setFont(logoIconFont);
             ui->btnPlay->setText(QChar(0xe90d)); //切换成播放键
         }
-        qDebug()<<"按键事件→现在播放状态是："<<isPlay;
+//        qDebug()<<"按键事件→现在播放状态是："<<isPlay;
     });
 
 
@@ -281,8 +281,8 @@ PageTwo::PageTwo(QWidget *parent) :
 
     /*看看mediaplayer改变的事件*/
     connect(mplayer, &QMediaPlayer::mediaStatusChanged, this, [=]{
-        qDebug() <<"QMediaPlayer的状态改变啦："<< mplayer->mediaStatus();
-        if(mplayer->mediaStatus()==QMediaPlayer::EndOfMedia) resetPlayer(*mplayer);
+//        qDebug() <<"QMediaPlayer的状态改变啦："<< mplayer->mediaStatus();
+        if(mplayer->mediaStatus()==QMediaPlayer::EndOfMedia) resetPlayer();
     });
 
 
@@ -308,24 +308,24 @@ PageTwo::PageTwo(QWidget *parent) :
         specgram->setPixmap(*pixmap);
         /*更新播放的音乐文件*/
         mplayer->setMedia(QUrl::fromLocalFile(filename));
-        resetPlayer(*mplayer);
+        resetPlayer();
 
     });
 
 }
 
 
-void PageTwo::resetPlayer(QMediaPlayer &mplayer)
+void PageTwo::resetPlayer()
 {
     //    qDebug()<<"当前音乐长度（ms）："<<mplayer.duration();
-    mplayer.pause();
+    mplayer->pause();
     isPlay=false;
-    qDebug()<<"触发了reset事件→现在播放状态是："<<isPlay;
+//    qDebug()<<"触发了reset事件→现在播放状态是："<<isPlay;
     logoIconFont.setPixelSize(30);
     ui->btnPlay->setFont(logoIconFont);
     ui->btnPlay->setText(QChar(0xe90d)); //切换成暂停状态，显示播放键
     ui->playerSlider->setValue(0);
-    mplayer.stop();
+    mplayer->stop();
 }
 
 
@@ -863,7 +863,7 @@ void PageTwo::showDBS(QSqlDatabase db, const QString categorySub)
             specgram->setPixmap(*pixmap);
             /*---------重置播放列表---------*/
             mplayer->setMedia(QUrl::fromLocalFile(url));
-            resetPlayer(*mplayer);
+            resetPlayer();
             /*---------设置播放器标题--------*/
             auto info = model->data(model->index(currentIndex.row(), 1)).toString();
             auto memo = model->data(model->index(currentIndex.row(), 5)).toString();

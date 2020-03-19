@@ -141,41 +141,66 @@ MainWindow::MainWindow(QWidget *parent) :
 
 
     /*-----------载入数据库----------*/
-    sql tempSql;
+//    sql tempSql;
     QString path = "D:/Code/QT/VoicePrint2/data";
     tempSql.getFileName(path);
     /*---------------------------实现导航栏切换功能------------------------------*/
 
     ui->center->setMinimumSize(1366, 648);
     ui->center->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
+
+
+
     /*新建【风电机组】页面*/
     homeWT = new PageHome;
     homeWT->setSizePolicy(QSizePolicy::Expanding,QSizePolicy::Expanding);
     ui->centerRightLayout->addWidget(homeWT,  Qt::AlignLeft);
     //    homeWT->hide();
 
+
     /*新建【风机叶片】页面*/
     bladePage = new PageTwo;
-    bladePage->showDBS(tempSql.tempDb, "直升机旋翼");
-    bladePage->showPixmap("D:\\Code\\QT\\VoicePrint\\image\\icon\\intro_blade.png");
-    bladePage->setSizePolicy(QSizePolicy::Expanding,QSizePolicy::Expanding);
-    ui->centerRightLayout->addWidget(bladePage,  Qt::AlignLeft);
-    ui->centerRightLayout->setSpacing(0);
-    bladePage->hide();
+    addCategorySub(bladePage, "风机叶片", "D:\\Code\\QT\\VoicePrint\\image\\icon\\intro_blade.png");
 
-    /*切换*/
+    /*新建【变桨系统】页面*/
+    PageTwo *varPitchPage = new PageTwo;
+    addCategorySub(varPitchPage, "变桨系统", "D:\\Code\\QT\\VoicePrint\\image\\icon\\intro_blade.png");
+
+    /*新建【偏航系统】页面*/
+    PageTwo *yawSystemPage = new PageTwo;
+    addCategorySub(yawSystemPage, "偏航系统", "D:\\Code\\QT\\VoicePrint\\image\\icon\\intro_blade.png");
+
+    /*新建【主齿轮箱】页面*/
+    PageTwo *gear = new PageTwo;
+    addCategorySub(gear, "主齿轮箱", "D:\\Code\\QT\\VoicePrint\\image\\icon\\intro_blade.png");
+
+
+    /*------切换菜单栏--------*/
     connect(nav, &NavigationBar::currentItemChanged, this, [=](QString &item){
         qDebug() << item;
         if (item=="风力发电") {
             homeWT->show();
             bladePage->hide();
+            bladePage->resetPlayer();
+            varPitchPage->hide();
+            varPitchPage->resetPlayer();
             ui->centerRightLayout->setSpacing(20);
-
         }
-        if (item=="风机叶片") {
+        else if (item=="风机叶片") {
             homeWT->hide();
-            bladePage->show();
-            ui->centerRightLayout->setSpacing(0);
+            switchCategorySub(bladePage);
+        }
+        else if (item=="变桨系统") {
+            homeWT->hide();
+            switchCategorySub(varPitchPage);
+        }
+        else if (item=="偏航系统") {
+            homeWT->hide();
+            switchCategorySub(yawSystemPage);
+        }
+        else if (item=="主齿轮箱") {
+            homeWT->hide();
+            switchCategorySub(gear);
         }
 
     });
@@ -262,6 +287,30 @@ void MainWindow::onClicked()
             pWindow->close();
         }
     }
+}
+
+void MainWindow::addCategorySub(PageTwo *page, const QString name, const QString imageURL)
+{
+    page->showDBS(tempSql.tempDb, name);
+    page->showPixmap(imageURL);
+    page->setSizePolicy(QSizePolicy::Expanding,QSizePolicy::Expanding);
+    ui->centerRightLayout->addWidget(page,  Qt::AlignLeft);
+    ui->centerRightLayout->setSpacing(0);
+    page->hide();
+    categorySubList.append(page);
+}
+
+void MainWindow::switchCategorySub(PageTwo *page)
+{
+    page->show();
+    for (int i=0; i<categorySubList.size(); i++)
+    {
+        if (categorySubList[i]==page) continue;
+        categorySubList[i]->hide();
+        categorySubList[i]->resetPlayer();
+    }
+    ui->centerRightLayout->setSpacing(0);
+
 }
 
 MainWindow::~MainWindow()

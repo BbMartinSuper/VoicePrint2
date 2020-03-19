@@ -46,12 +46,16 @@ private:
     PageHome *homeWT;
     PageTwo *bladePage;
     NavigationBar *nav;
+    sql tempSql;
+    QList<PageTwo*> categorySubList;
 
 
     bool isWinMax=false;
     bool mouse_press=false;
     QPoint pos;
     void resizeEvent(QResizeEvent*);
+    void addCategorySub(PageTwo *page, const QString name, const QString imageURL);
+    void switchCategorySub(PageTwo *page);
 
 signals:
 

@@ -45,6 +45,7 @@ public:
     explicit PageTwo(QWidget *parent = nullptr);
     void showDBS(QSqlDatabase db, const QString categorySub);
     void showPixmap(const QString str);
+    void resetPlayer();
     ~PageTwo();
 
 protected:
@@ -68,8 +69,8 @@ private:
     QTableView *view;
     QChart *chart;
     QLineSeries *series;
-    QMediaPlayer *mplayer;
     QChartView *chartView;
+    QMediaPlayer *mplayer;
 
 
     int timeFreAxisXScale=0;
@@ -91,7 +92,6 @@ private:
     void myfft(QList<double> &data, QList<double> &fft);
     void drawSpecgram(QImage &image, QList<qint16> &data);
     void myColorMap(int &value, QRgb &rgb);
-    void resetPlayer(QMediaPlayer &mplayer);
 
 signals:
     void dropfile(QString filename);

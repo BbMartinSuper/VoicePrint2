@@ -46,7 +46,6 @@ HEADERS += \
         pagetwo.h \
         samplecount.h \
         sql.h \
-        sqlconnection.h \
         volumebutton.h
     fftw-3.3.5-dll64/fftw3.h
 
