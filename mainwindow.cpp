@@ -189,6 +189,10 @@ MainWindow::MainWindow(QWidget *parent) :
     PageTwo *gear = new PageTwo;
     addCategorySub(gear, "主齿轮箱", "D:\\Code\\QT\\VoicePrint\\image\\icon\\intro_blade.png");
 
+    /*新建【直升机旋翼】页面*/
+    PageTwo *helicoper = new PageTwo;
+    addCategorySub(helicoper, "直升机旋翼", "D:\\Code\\QT\\VoicePrint\\image\\icon\\intro_blade.png");
+
 
     /*------切换菜单栏--------*/
     connect(nav, &NavigationBar::currentItemChanged, this, [=](QString &item){
@@ -211,6 +215,10 @@ MainWindow::MainWindow(QWidget *parent) :
         else if (item=="主齿轮箱") {
             homeWT->hide();
             switchCategorySub(gear);
+        }
+        else if (item=="直升机旋翼") {
+            homeWT->hide();
+            switchCategorySub(helicoper);
         }
 
     });

@@ -41,7 +41,7 @@ protected:
 private:
     Ui::PageHome *ui;
 
-
+    QGridLayout *cardLayout;
     QList<QWidget*> list;
     QWidget *card1, *card2, *card3, *card4, *card5, *card6, *card7, *card8;
 

@@ -216,7 +216,7 @@
       </item>
       <item>
        <widget class="QWidget" name="playerBottom" native="true">
-        <layout class="QHBoxLayout" name="playerBottomLayout" stretch="0,3,0,5,0,0">
+        <layout class="QHBoxLayout" name="playerBottomLayout" stretch="4,3,0,5,1,1">
          <property name="spacing">
           <number>0</number>
          </property>

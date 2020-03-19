@@ -770,7 +770,6 @@ void PageTwo::showDBS(QSqlDatabase db, const QString categorySub)
     model = new QSqlQueryModel(this);
     model->setQuery(QString("SELECT date, info, isNormal, duration, fs, memo, url FROM form "
                     "WHERE categorySub=='%1'").arg(categorySub), db);
-    //    model->setHeaderData(0, Qt::Horizontal, "id");
     model->setHeaderData(0, Qt::Horizontal, "日期");
     model->setHeaderData(1, Qt::Horizontal, "文件描述");
     model->setHeaderData(2, Qt::Horizontal, "类型");

@@ -30,7 +30,7 @@
     <number>0</number>
    </property>
    <property name="leftMargin">
-    <number>10</number>
+    <number>20</number>
    </property>
    <item>
     <layout class="QVBoxLayout" name="leftLayout">
@@ -46,11 +46,28 @@
         <number>10</number>
        </property>
        <property name="bottomMargin">
-        <number>10</number>
+        <number>0</number>
        </property>
        <property name="spacing">
         <number>10</number>
        </property>
+       <item row="0" column="0">
+        <widget class="QScrollArea" name="scrollArea">
+         <property name="widgetResizable">
+          <bool>true</bool>
+         </property>
+         <widget class="QWidget" name="widgetContents">
+          <property name="geometry">
+           <rect>
+            <x>0</x>
+            <y>0</y>
+            <width>1092</width>
+            <height>611</height>
+           </rect>
+          </property>
+         </widget>
+        </widget>
+       </item>
       </layout>
      </item>
      <item>
@@ -61,7 +78,7 @@
          <verstretch>0</verstretch>
         </sizepolicy>
        </property>
-       <layout class="QVBoxLayout" name="textLayout">
+       <layout class="QVBoxLayout" name="textCardLayout">
         <property name="spacing">
          <number>0</number>
         </property>

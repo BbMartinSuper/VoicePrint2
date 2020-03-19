@@ -11,7 +11,7 @@ PageHome::PageHome(QWidget *parent) :
     ui->textCard->setTitle("文字描述");
     ui->textCard->setFixedWidth(760);
 
-    /*----------设置四个卡片------------*/
+    /*----------设置卡片们，最多八个------------*/
     card1 = new QWidget;
     card2 = new QWidget;
     card3 = new QWidget;
@@ -24,8 +24,49 @@ PageHome::PageHome(QWidget *parent) :
     list << card1 << card2 << card3 << card4 <<
             card5 << card6 << card7 << card8;
 
-    ui->cardLayout->setVerticalSpacing(25);
-    ui->cardLayout->setContentsMargins(10,10,0,20);
+//    ui->scrollArea->setWidget()
+    cardLayout = new QGridLayout;
+    ui->widgetContents->setLayout(cardLayout);
+
+
+    ui->scrollArea->setStyleSheet("QScrollArea {background-color:transparent;}");
+    ui->scrollArea->viewport()->setStyleSheet("background-color:transparent;");
+    setStyleSheet("QScrollArea{"
+                  "border: none;"
+                  "}"
+                  "QScrollBar:vertical{"
+                  "background: white;"
+                  "padding-left:6px;"
+                  "padding-right:0px;"
+                  "border: none;"
+                  "}"
+                  "QScrollBar::handle{"
+                  "background: #cadce7;"
+                  "border-radius: 6px;"
+                  "min-height: 50px;"
+                  "}"
+                  "QScrollBar::handle:hover{"
+                  "background: #4ea0ea;"
+                  "}"
+                  "QScrollBar::add-line{"
+                  "border: none;"
+                  "}"
+                  "QScrollBar::sub-line{"
+                  "border: none;"
+                  "}"
+                  "QScrollBar::sub-page{"
+                  "background: white;"
+                  "}"
+                  "QScrollBar::add-page{"
+                  "background: white;"
+                  "}");
+//    ui->scrollArea->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+
+
+    ui->cardLayout->setContentsMargins(0,10,0,10);
+    cardLayout->setContentsMargins(10,10,0,10);
+    cardLayout->setHorizontalSpacing(15);
+    cardLayout->setVerticalSpacing(30);
 
     /*-------------设置图片--------------*/
 
@@ -40,15 +81,7 @@ void PageHome::countBox(QSqlQuery query,
                        QString title="风机叶片",
                        QString color="#F88397")
 {
-    /*------查询数据库数据-----*/
-    query.exec(QString("SELECT isNormal FROM form WHERE categorySub=='%1'").arg(title));
-    {
-        while(query.next())
-        {
-            qDebug()<<query.value(0).toString();
-        }
-    }
-    /*--------尝试2---------*/
+    /*--------查询数据库---------*/
     query.exec(QString("SELECT isNormal FROM form WHERE categorySub=='%1'").arg(title));
     int cateCount=0, normalCount=0;
     while(query.next()) cateCount++;
@@ -56,6 +89,7 @@ void PageHome::countBox(QSqlQuery query,
     while(query.next()) normalCount++;
 //    qDebug()<<QString("在种类：%1中，一共有%2条记录，其中正常为%3个").arg(title).arg(cateCount).arg(normalCount);
 
+    /*--------设置小卡片样式------*/
     QWidget *testWidget = list[count];
     testWidget->setObjectName("testWidget");
     testWidget->setProperty("class", "border_radius");
@@ -71,7 +105,7 @@ void PageHome::countBox(QSqlQuery query,
     testWidget->setGraphicsEffect(testWidgetShadow);
     SampleCount *blade = new SampleCount;
     blade->setAttribute(logo, title, color, cateCount, normalCount);
-    ui->cardLayout->addWidget(testWidget, count/2, count%2, 1, 1, Qt::AlignLeft);  // 设置文字描述框占比
+    cardLayout->addWidget(testWidget, count/2, count%2, 1, 1, Qt::AlignLeft);  // 设置文字描述框占比
     QHBoxLayout *mini_layout = new QHBoxLayout(testWidget);
     mini_layout->addWidget(blade, Qt::AlignLeft);
     mini_layout->setMargin(0);
@@ -81,12 +115,14 @@ void PageHome::countBox(QSqlQuery query,
 void PageHome::resizeEvent(QResizeEvent *)
 {
     int textWid = this->width() * 0.65;
-    int cardWid = textWid / 2 - 22;
-    int cardHeight = cardWid * 130 /360;
+    int cardWid = (textWid / 2 - 22)*0.99;
+    int cardHeight = (cardWid * 130 /360)*0.99;
     for (int i=0; i<count; i++) {
         list[i]->setFixedSize(cardWid,cardHeight);
     }
-    ui->textCard->setFixedWidth(textWid);
+    ui->textCard->setFixedWidth(textWid-3);
+    ui->scrollArea->setFixedSize(textWid, textWid*305/770);
+//    qDebug()<<textWid;
 }
 
 PageHome::~PageHome()
