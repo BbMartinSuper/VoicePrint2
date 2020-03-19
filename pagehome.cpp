@@ -24,12 +24,6 @@ PageHome::PageHome(QWidget *parent) :
     list << card1 << card2 << card3 << card4 <<
             card5 << card6 << card7 << card8;
 
-    for (int i=0; i<4; i++) {
-        countBox("../VoicePrint/image/icon/png_blade.png",
-                 "风机叶片",
-                 "#F88397",
-                 225,120);
-    }
     ui->cardLayout->setVerticalSpacing(25);
     ui->cardLayout->setContentsMargins(10,10,0,20);
 
@@ -41,13 +35,27 @@ PageHome::PageHome(QWidget *parent) :
 }
 
 
-void PageHome::countBox(
+void PageHome::countBox(QSqlQuery query,
                        QString logo="../VoicePrint/image/icon/png_blade.png",
                        QString title="风机叶片",
-                       QString color="#F88397",
-                       int all=0,
-                       int normal=0)
+                       QString color="#F88397")
 {
+    /*------查询数据库数据-----*/
+    query.exec(QString("SELECT isNormal FROM form WHERE categorySub=='%1'").arg(title));
+    {
+        while(query.next())
+        {
+            qDebug()<<query.value(0).toString();
+        }
+    }
+    /*--------尝试2---------*/
+    query.exec(QString("SELECT isNormal FROM form WHERE categorySub=='%1'").arg(title));
+    int cateCount=0, normalCount=0;
+    while(query.next()) cateCount++;
+    query.exec(QString("SELECT isNormal FROM form WHERE categorySub=='%1' AND isNormal='正常'").arg(title));
+    while(query.next()) normalCount++;
+//    qDebug()<<QString("在种类：%1中，一共有%2条记录，其中正常为%3个").arg(title).arg(cateCount).arg(normalCount);
+
     QWidget *testWidget = list[count];
     testWidget->setObjectName("testWidget");
     testWidget->setProperty("class", "border_radius");
@@ -62,7 +70,7 @@ void PageHome::countBox(
     testWidgetShadow->setOffset(0, 0);
     testWidget->setGraphicsEffect(testWidgetShadow);
     SampleCount *blade = new SampleCount;
-    blade->setAttribute(logo, title, color, all, normal);
+    blade->setAttribute(logo, title, color, cateCount, normalCount);
     ui->cardLayout->addWidget(testWidget, count/2, count%2, 1, 1, Qt::AlignLeft);  // 设置文字描述框占比
     QHBoxLayout *mini_layout = new QHBoxLayout(testWidget);
     mini_layout->addWidget(blade, Qt::AlignLeft);

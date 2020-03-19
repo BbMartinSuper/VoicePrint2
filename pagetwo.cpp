@@ -640,7 +640,7 @@ void PageTwo::drawSpecgram(QImage &image, QList<qint16> &data)
     int numFrame_ = (dataLength_- nfft_ + stepWidth_) / stepWidth_;
     //    int imageHeight = 1000;
     int imageWeight = numFrame_;
-    qDebug() <<"帧数："<< numFrame_;
+//    qDebug() <<"帧数："<< numFrame_;
 
     image = QImage(imageWeight, imageHeight, QImage::Format_ARGB32);
     image.fill(QColor("#EF80A2"));
@@ -678,7 +678,7 @@ void PageTwo::drawSpecgram(QImage &image, QList<qint16> &data)
         }
 
     }
-    qDebug() << "MAX:" << testMax << "，    MIN:" <<testMin;
+//    qDebug() << "MAX:" << testMax << "，    MIN:" <<testMin;
 }
 
 void RGB_to_HSL(double &R, double &G, double &B)

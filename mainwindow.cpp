@@ -141,7 +141,7 @@ MainWindow::MainWindow(QWidget *parent) :
 
 
     /*-----------载入数据库----------*/
-//    sql tempSql;
+    //    sql tempSql;
     QString path = "D:/Code/QT/VoicePrint2/data";
     tempSql.getFileName(path);
     /*---------------------------实现导航栏切换功能------------------------------*/
@@ -155,6 +155,22 @@ MainWindow::MainWindow(QWidget *parent) :
     homeWT = new PageHome;
     homeWT->setSizePolicy(QSizePolicy::Expanding,QSizePolicy::Expanding);
     ui->centerRightLayout->addWidget(homeWT,  Qt::AlignLeft);
+    homeWT->countBox(tempSql.query,
+                     "../VoicePrint/image/icon/png_blade.png",
+                     "风机叶片",
+                     "#F88397");
+    homeWT->countBox(tempSql.query,
+                     "../VoicePrint/image/icon/png_var_pitch.png",
+                     "变桨系统",
+                     "#F88397");
+    homeWT->countBox(tempSql.query,
+                     "../VoicePrint/image/icon/png_yaw.png",
+                     "偏航系统",
+                     "#F88397");
+    homeWT->countBox(tempSql.query,
+                     "../VoicePrint/image/icon/png_gear.png",
+                     "主齿轮箱",
+                     "#F88397");
 
 
     /*新建【风机叶片】页面*/

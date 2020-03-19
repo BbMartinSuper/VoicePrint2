@@ -16,6 +16,7 @@
 #include <samplecount.h>
 #include <QFont>
 #include <QChar>
+#include <QSqlQuery>
 
 namespace Ui {
 class PageHome;
@@ -27,11 +28,10 @@ class PageHome : public QWidget
 
 public:
     explicit PageHome(QWidget *parent = nullptr);
-    void countBox(QString logo,
+    void countBox(QSqlQuery query,
+                  QString logo,
                   QString title,
-                  QString color,
-                  int all,
-                  int normal);
+                  QString color);
     ~PageHome();
 
 protected:
