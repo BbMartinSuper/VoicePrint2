@@ -56,6 +56,7 @@ private:
     void resizeEvent(QResizeEvent*);
     void addCategorySub(PageTwo *page, const QString name, const QString imageURL);
     void switchCategorySub(PageTwo *page);
+    void switchCategoryPri(PageHome *page);
 
 signals:
 

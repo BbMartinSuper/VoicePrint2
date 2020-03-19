@@ -155,7 +155,6 @@ MainWindow::MainWindow(QWidget *parent) :
     homeWT = new PageHome;
     homeWT->setSizePolicy(QSizePolicy::Expanding,QSizePolicy::Expanding);
     ui->centerRightLayout->addWidget(homeWT,  Qt::AlignLeft);
-    //    homeWT->hide();
 
 
     /*新建【风机叶片】页面*/
@@ -179,12 +178,7 @@ MainWindow::MainWindow(QWidget *parent) :
     connect(nav, &NavigationBar::currentItemChanged, this, [=](QString &item){
         qDebug() << item;
         if (item=="风力发电") {
-            homeWT->show();
-            bladePage->hide();
-            bladePage->resetPlayer();
-            varPitchPage->hide();
-            varPitchPage->resetPlayer();
-            ui->centerRightLayout->setSpacing(20);
+            switchCategoryPri(homeWT);
         }
         else if (item=="风机叶片") {
             homeWT->hide();
@@ -310,6 +304,18 @@ void MainWindow::switchCategorySub(PageTwo *page)
         categorySubList[i]->resetPlayer();
     }
     ui->centerRightLayout->setSpacing(0);
+
+}
+
+void MainWindow::switchCategoryPri(PageHome *page)
+{
+    page->show();
+    for (int i=0; i<categorySubList.size(); i++)
+    {
+        categorySubList[i]->hide();
+        categorySubList[i]->resetPlayer();
+    }
+    ui->centerRightLayout->setSpacing(20);
 
 }
 

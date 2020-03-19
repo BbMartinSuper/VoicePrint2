@@ -27,6 +27,11 @@ class PageHome : public QWidget
 
 public:
     explicit PageHome(QWidget *parent = nullptr);
+    void countBox(QString logo,
+                  QString title,
+                  QString color,
+                  int all,
+                  int normal);
     ~PageHome();
 
 protected:
@@ -37,19 +42,11 @@ private:
     Ui::PageHome *ui;
 
 
-    QWidget *bladeCard;
-    QWidget *pitchCard;
-    QWidget *yawCard;
-    QWidget *gearCard;
+    QList<QWidget*> list;
+    QWidget *card1, *card2, *card3, *card4, *card5, *card6, *card7, *card8;
 
-    void countBox(QWidget *testWidget,
-                           QString logo,
-                           QString title,
-                           QString color,
-                           int all,
-                           int normal,
-                           int row,
-                           int col);
+    int count=0;
+
 };
 
 #endif // PAGEHOME_H

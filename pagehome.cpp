@@ -12,27 +12,24 @@ PageHome::PageHome(QWidget *parent) :
     ui->textCard->setFixedWidth(760);
 
     /*----------设置四个卡片------------*/
-    bladeCard = new QWidget;
-    pitchCard = new QWidget;
-    yawCard = new QWidget;
-    gearCard = new QWidget;
+    card1 = new QWidget;
+    card2 = new QWidget;
+    card3 = new QWidget;
+    card4 = new QWidget;
+    card5 = new QWidget;
+    card6 = new QWidget;
+    card7 = new QWidget;
+    card8 = new QWidget;
 
-    countBox(bladeCard,"../VoicePrint/image/icon/png_blade.png",
-             "风机叶片",
-             "#F88397",
-             225,120,0,0);
-    countBox(pitchCard,"../VoicePrint/image/icon/png_var_pitch.png",
-             "变桨系统",
-             "#31CDCC",
-             225,120,0,1);
-    countBox(yawCard, "../VoicePrint/image/icon/png_yaw.png",
-             "偏航系统",
-             "#Fda15e",
-             110,20,1,0);
-    countBox(gearCard, "../VoicePrint/image/icon/png_gear.png",
-             "主齿轮箱",
-             "#829DE0",
-             0,0,1,1);
+    list << card1 << card2 << card3 << card4 <<
+            card5 << card6 << card7 << card8;
+
+    for (int i=0; i<4; i++) {
+        countBox("../VoicePrint/image/icon/png_blade.png",
+                 "风机叶片",
+                 "#F88397",
+                 225,120);
+    }
     ui->cardLayout->setVerticalSpacing(25);
     ui->cardLayout->setContentsMargins(10,10,0,20);
 
@@ -41,20 +38,17 @@ PageHome::PageHome(QWidget *parent) :
     ui->pic->setPixmap(QPixmap("../VoicePrint/image/icon/wind_turbine.png"));
     ui->pic->setScaledContents(true);
     ui->pic->setMinimumSize(350, 620);
-//    ui->pic->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
-
 }
 
 
-void PageHome::countBox(QWidget *testWidget,
+void PageHome::countBox(
                        QString logo="../VoicePrint/image/icon/png_blade.png",
                        QString title="风机叶片",
                        QString color="#F88397",
                        int all=0,
-                       int normal=0,
-                       int row=0,
-                       int col=0)
+                       int normal=0)
 {
+    QWidget *testWidget = list[count];
     testWidget->setObjectName("testWidget");
     testWidget->setProperty("class", "border_radius");
     testWidget->setStyleSheet(".border_radius{"
@@ -69,10 +63,11 @@ void PageHome::countBox(QWidget *testWidget,
     testWidget->setGraphicsEffect(testWidgetShadow);
     SampleCount *blade = new SampleCount;
     blade->setAttribute(logo, title, color, all, normal);
-    ui->cardLayout->addWidget(testWidget, row, col, 1, 1, Qt::AlignLeft);  // 设置文字描述框占比
+    ui->cardLayout->addWidget(testWidget, count/2, count%2, 1, 1, Qt::AlignLeft);  // 设置文字描述框占比
     QHBoxLayout *mini_layout = new QHBoxLayout(testWidget);
     mini_layout->addWidget(blade, Qt::AlignLeft);
     mini_layout->setMargin(0);
+    count++;
 }
 
 void PageHome::resizeEvent(QResizeEvent *)
@@ -80,10 +75,9 @@ void PageHome::resizeEvent(QResizeEvent *)
     int textWid = this->width() * 0.65;
     int cardWid = textWid / 2 - 22;
     int cardHeight = cardWid * 130 /360;
-    bladeCard->setFixedSize(cardWid, cardHeight);
-    pitchCard->setFixedSize(cardWid, cardHeight);
-    yawCard->setFixedSize(cardWid, cardHeight);
-    gearCard->setFixedSize(cardWid, cardHeight);
+    for (int i=0; i<count; i++) {
+        list[i]->setFixedSize(cardWid,cardHeight);
+    }
     ui->textCard->setFixedWidth(textWid);
 }
 
