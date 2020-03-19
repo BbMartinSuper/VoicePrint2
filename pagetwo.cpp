@@ -21,9 +21,8 @@ PageTwo::PageTwo(QWidget *parent) :
     setAcceptDrops(true);
 
     /*读个文件*/
-    voiceUrl = "D:\\2019年12月8日\\A02-20000227110540.wav";
-    //    voiceUrl = "F:\\风机项目转接的材料\\海子洼风场数据by许浩\\原始数据\\wav\\A02-20190816171458.wav";
-    //    voiceUrl = "D:\\Code\\QT\\VoicePrint\\image\\music\\test.wav";
+//    voiceUrl = "D:\\2019年12月8日\\A02-20000227110540.wav";
+    voiceUrl = "";;
     QList<qint16> initdata;  // 声音波形文件
     ReadWav(voiceUrl, initdata);
 
@@ -32,85 +31,6 @@ PageTwo::PageTwo(QWidget *parent) :
     QString logoFontName = QFontDatabase::applicationFontFamilies(logoFontId).at(0);
     logoIconFont = QFont(logoFontName);
     logoIconFont.setPixelSize(30);
-
-    /*==========================================数据库操作==============================================*/
-
-    /*-------初始化数据库--临时---------*/
-    sql tempSql;
-    QString path = "D:/Code/QT/VoicePrint2/data";
-    tempSql.getFileName(path);
-    /*-----------查询表----------*/
-    QSqlQueryModel *model = new QSqlQueryModel(this);
-    model->setQuery("SELECT date, info, isNormal, duration, fs, memo, url FROM form "
-                    "WHERE categorySub=='风机叶片'", tempSql.tempDb);
-    //    model->setHeaderData(0, Qt::Horizontal, "id");
-    model->setHeaderData(0, Qt::Horizontal, "日期");
-    model->setHeaderData(1, Qt::Horizontal, "文件描述");
-    model->setHeaderData(2, Qt::Horizontal, "类型");
-    model->setHeaderData(3, Qt::Horizontal, "时长");
-    model->setHeaderData(4, Qt::Horizontal, "采样率");
-    model->setHeaderData(5, Qt::Horizontal, "备注");
-    QTableView *view = new QTableView(ui->cardList);
-    ui->cardListLayout->addWidget(view);
-    view->setModel(model);
-    view->setSelectionBehavior(QAbstractItemView::SelectRows);
-    view->hideColumn(6);
-
-
-    view->setStyleSheet("QScrollBar:vertical{"
-                        "background:#FFFFFF;"
-                        "padding-top: 0px;"
-                        "padding-bottom:0px;"
-                        "padding-left:4px;" // 左预留
-                        "padding-right:4px;"  // 右预留
-                        "border: 0px"
-                        "}"
-                        "QScrollBar::horizontal{"
-                        "background: white;"
-                        "padding: 4px, 4px, 0px, 0px;"
-                        "border: 0px;"
-                        "}"
-                        "QScrollBar::handle{"
-                        "background: #cadce7;" // 滑块颜色
-                        "border-radius:6px;"
-                        "min-height:50px;"
-                        "}"
-                        "QScrollBar::handle:hover{"
-                        "background: #4ea0ea;"
-                        "}"
-                        "QScrollBar::add-line{"
-                        "border-style:outset;"
-                        "}"
-                        "QScrollBar::sub-line{"
-                        "border:0px;"
-                        "}"
-                        "QScrollBar::sub-page{"
-                        "background: white;"
-                        "}"
-                        "QScrollBar::add-page{"
-                        "background:white;"
-                        "}"
-                        "QTableView {"
-                        "color: #3a3a3a;" //表格内文字颜色
-                        "gridline-color:white;" //表格内框颜色
-                        "background-color: white;"
-                        "alternate-background-color: #f5f5f5;" // 奇偶行颜色
-                        "selection-color: white;" //选中时颜色
-                        "selection-background-color: #4ea0ea;"  //选中的背景色
-                        "border: 0px;"
-                        "padding: 2px 4px;"
-                        "height: 20;"
-                        "}"
-                        "QHeaderView{"
-                        "color: #5b5b5b;"
-                        "font: bold 8pt;"
-                        "background-color: white;"
-                        "border: 0px;"
-                        "}");
-    view->setFont(QFont("微软雅黑", 8));
-    view->setAlternatingRowColors(true);
-    view->resizeRowsToContents();
-
 
 
     /*------------------------------时频图--------------------------------*/
@@ -145,13 +65,13 @@ PageTwo::PageTwo(QWidget *parent) :
     ui->cardTime->setTitle("时域波形");
     ui->cardTime->setMiniSize(555-5, 250-22); // 初始化大小
 
-    QLineSeries *series = new QLineSeries();
+    series = new QLineSeries();
     series->setUseOpenGL(true);  // 开了OpenGL就不卡啦！
     for (int i=0; i<initdata.size(); i++)
     {
         *series << QPointF(i, initdata[i]);
     }
-    QChart *chart = new QChart();
+    chart = new QChart();
     chart->legend()->hide();
     chart->setBackgroundVisible(false);
     chart->addSeries(series);
@@ -176,7 +96,7 @@ PageTwo::PageTwo(QWidget *parent) :
     chart->addAxis(timeAxisX, Qt::AlignBottom);
 
 
-    QChartView *chartView = new QChartView(chart);
+    chartView = new QChartView(chart);
     chartView->setRenderHint(QPainter::Antialiasing);
     ui->cardTimeLayout->addWidget(chartView, Qt::AlignBottom);
     ui->cardTimeLayout->setContentsMargins(0, 50, 0, 0);
@@ -187,7 +107,6 @@ PageTwo::PageTwo(QWidget *parent) :
     timeScrollLayout2->addWidget(timeScroll2);
     timeScroll2->installEventFilter(this);
     timeScroll2->raise();
-    //    setWindowFlags(Qt::WindowStaysOnTopHint)
 
 
 
@@ -198,11 +117,12 @@ PageTwo::PageTwo(QWidget *parent) :
     ui->cardPic->setTitle("部件展示");
     ui->cardPic->setMiniSize(540-5, 210-15);
     picture = new QLabel();
-    picture->setPixmap(QPixmap("D:\\Code\\QT\\VoicePrint\\image\\icon\\intro_blade.png"));
+//    picture->setPixmap(QPixmap("D:\\Code\\QT\\VoicePrint\\image\\icon\\intro_blade.png"));
     picture->setFixedSize(530, 200);
     picture->setScaledContents(true);
     ui->cardPicLayout->addWidget(picture);
     ui->cardPic->setStyleSheet("background-color: rgba(255,255,255,0)");
+//    showPixmap("D:\\Code\\QT\\VoicePrint\\image\\icon\\intro_blade.png");
 
     /*--------------------------------------------------------------------*/
 
@@ -212,7 +132,7 @@ PageTwo::PageTwo(QWidget *parent) :
     /******---------------------------播放器-------------------------------*****/
 
     /*初始化要播放的音乐*/
-    QMediaPlayer *mplayer = new QMediaPlayer(this);
+    mplayer = new QMediaPlayer(this);
     //    mplayer->setMedia(QUrl::fromLocalFile("D:\\Code\\QT\\VoicePrint\\image\\music\\test.wav"));
     mplayer->setMedia(QUrl::fromLocalFile(voiceUrl));
     mplayer->setVolume(30);
@@ -299,11 +219,11 @@ PageTwo::PageTwo(QWidget *parent) :
     ui->musicLogo->setFont(QFont(logoFontName, 25));
     ui->musicLogo->setText(QChar(0xe90e));
     ui->musicName->setFont(QFont("微软雅黑", 13));
-    ui->musicName->setText("XXXX故障");
+    ui->musicName->setText("请选择文件");
     ui->windFarm->setFont(QFont("微软雅黑", 9));
-    ui->windFarm->setText("XXX风场");
+    ui->windFarm->setText("请选择文件");
     ui->date->setFont(QFont("微软雅黑", 9));
-    ui->date->setText("20000202");
+    ui->date->setText("请选择文件");
     ui->musicInfo->setStyleSheet("color: #525356;");
 
     /*-----------播放键事件-----------*/
@@ -314,19 +234,22 @@ PageTwo::PageTwo(QWidget *parent) :
         ui->allTime->setText(formatTime(mplayer->duration()));
         if (isPlay==false) // 按之前的状态为暂停状态，显示播放键
         {
+            isPlay = !isPlay;
             mplayer->play();
             logoIconFont.setPixelSize(25);
             ui->btnPlay->setFont(logoIconFont);
             ui->btnPlay->setText(QChar(0xe90c)); //切换成暂停键
 
         }
-        else {
+        else
+        {
+            isPlay = !isPlay;
             mplayer->pause();
             logoIconFont.setPixelSize(30);
             ui->btnPlay->setFont(logoIconFont);
             ui->btnPlay->setText(QChar(0xe90d)); //切换成播放键
         }
-        isPlay = !isPlay;
+        qDebug()<<"按键事件→现在播放状态是："<<isPlay;
     });
 
 
@@ -335,9 +258,9 @@ PageTwo::PageTwo(QWidget *parent) :
         ui->playerSlider->setValue(position);
         ui->currentTime->setText(formatTime(position));
         musicPercent = (double)position/mplayer->duration();
-        //        qDebug() << musicPercent;
         update();
-        if (position>=mplayer->duration()) resetPlayer(*mplayer);
+//        qDebug() << "positionChange事件 发生啦！" << mplayer->mediaStatus();
+//        if (position>=mplayer->duration()) resetPlayer(*mplayer);  //进度条走到头的时候重置一下播放按钮
     });
 
 
@@ -348,12 +271,18 @@ PageTwo::PageTwo(QWidget *parent) :
         mplayer->setPosition(sliderCurrentPosition);
     });
 
-    /*mplayer状态改变事件*/
+    /*mplayer的音乐长度改变事件，当新载入的音乐长度变换时，重置一下*/
     connect(mplayer, &QMediaPlayer::durationChanged, this, [=]{
         ui->allTime->setText(formatTime(mplayer->duration())) ;
         timeFreAxisXScale = mplayer->duration()/1000;
         timeAxisX->setRange(0, timeFreAxisXScale);
         update();
+    });
+
+    /*看看mediaplayer改变的事件*/
+    connect(mplayer, &QMediaPlayer::mediaStatusChanged, this, [=]{
+        qDebug() <<"QMediaPlayer的状态改变啦："<< mplayer->mediaStatus();
+        if(mplayer->mediaStatus()==QMediaPlayer::EndOfMedia) resetPlayer(*mplayer);
     });
 
 
@@ -364,7 +293,7 @@ PageTwo::PageTwo(QWidget *parent) :
         ReadWav(filename, rawdata);
         chart->removeSeries(series);
         series->clear();
-        for (int i=0; i<initdata.size(); i++)
+        for (int i=0; i<rawdata.size(); i++)
         {
             *series << QPointF(i, rawdata[i]);
         }
@@ -377,54 +306,9 @@ PageTwo::PageTwo(QWidget *parent) :
         ui->cardTimeFreLayout->addWidget(specgram);
         ui->cardTimeFreLayout->setAlignment(Qt::AlignCenter);
         specgram->setPixmap(*pixmap);
-
-
-
-    });
-
-    /*----------------选择列表里的文件后----------------*/
-    connect(view->selectionModel(), &QItemSelectionModel::currentRowChanged, this, [=](QModelIndex currentIndex, QModelIndex prevIndex){
-        if (currentIndex!=prevIndex)
-        {
-            auto url = model->data(model->index(currentIndex.row(), 6)).toString();
-            /*--------重画时域波形--------*/
-            QList<qint16> rawdata;
-            ReadWav(url, rawdata);
-            chart->removeSeries(series);
-            series->clear();
-            for (int i=0; i<initdata.size(); i++)
-            {
-                *series << QPointF(i, rawdata[i]);
-            }
-            chartView->resize(chartView->size()+QSize(1, 1));
-            chartView->resize(chartView->size()-QSize(1, 1));
-            chart->addSeries(series);
-            /*-------重画时频图------------*/
-            drawSpecgram(image, rawdata);
-            pixmap->convertFromImage(image);
-            ui->cardTimeFreLayout->addWidget(specgram);
-            ui->cardTimeFreLayout->setAlignment(Qt::AlignCenter);
-            specgram->setPixmap(*pixmap);
-            /*---------重置播放列表---------*/
-            mplayer->setMedia(QUrl::fromLocalFile(url));
-            resetPlayer(*mplayer);
-            /*---------设置播放器标题--------*/
-            auto info = model->data(model->index(currentIndex.row(), 1)).toString();
-            auto memo = model->data(model->index(currentIndex.row(), 5)).toString();
-            auto date = model->data(model->index(currentIndex.row(), 0)).toString();
-            auto isNormal = model->data(model->index(currentIndex.row(), 2)).toString();
-            ui->musicName->setText(info);
-            ui->windFarm->setText(memo);
-            ui->date->setText(date);
-            if(isNormal=="正常") ui->musicLogo->setStyleSheet("background-color: #4ea0ea;"
-                                                            "border-radius: 10px;"
-                                                            "color: white;");
-            else ui->musicLogo->setStyleSheet("background-color: #eb4f50;"
-                                              "border-radius: 10px;"
-                                              "color: white;");
-
-
-        }
+        /*更新播放的音乐文件*/
+        mplayer->setMedia(QUrl::fromLocalFile(filename));
+        resetPlayer(*mplayer);
 
     });
 
@@ -436,10 +320,12 @@ void PageTwo::resetPlayer(QMediaPlayer &mplayer)
     //    qDebug()<<"当前音乐长度（ms）："<<mplayer.duration();
     mplayer.pause();
     isPlay=false;
+    qDebug()<<"触发了reset事件→现在播放状态是："<<isPlay;
     logoIconFont.setPixelSize(30);
     ui->btnPlay->setFont(logoIconFont);
     ui->btnPlay->setText(QChar(0xe90d)); //切换成暂停状态，显示播放键
     ui->playerSlider->setValue(0);
+    mplayer.stop();
 }
 
 
@@ -877,5 +763,134 @@ void PageTwo::myColorMap(int &value, QRgb &rgb)
     //    qDebug()<<"R："<<red;
     //    qDebug()<<"G："<<green;
     //    qDebug()<<"B："<<blue;
+}
+
+void PageTwo::showDBS(QSqlDatabase db, const QString categorySub)
+{
+    model = new QSqlQueryModel(this);
+    model->setQuery(QString("SELECT date, info, isNormal, duration, fs, memo, url FROM form "
+                    "WHERE categorySub=='%1'").arg(categorySub), db);
+    //    model->setHeaderData(0, Qt::Horizontal, "id");
+    model->setHeaderData(0, Qt::Horizontal, "日期");
+    model->setHeaderData(1, Qt::Horizontal, "文件描述");
+    model->setHeaderData(2, Qt::Horizontal, "类型");
+    model->setHeaderData(3, Qt::Horizontal, "时长");
+    model->setHeaderData(4, Qt::Horizontal, "采样率");
+    model->setHeaderData(5, Qt::Horizontal, "备注");
+    view = new QTableView(ui->cardList);
+    ui->cardListLayout->addWidget(view);
+    view->setModel(model);
+    view->setSelectionBehavior(QAbstractItemView::SelectRows);
+    view->hideColumn(6);
+
+
+    view->setStyleSheet("QScrollBar:vertical{"
+                        "background:#FFFFFF;"
+                        "padding-top: 0px;"
+                        "padding-bottom:0px;"
+                        "padding-left:4px;" // 左预留
+                        "padding-right:4px;"  // 右预留
+                        "border: 0px"
+                        "}"
+                        "QScrollBar::horizontal{"
+                        "background: white;"
+                        "padding: 4px, 4px, 0px, 0px;"
+                        "border: 0px;"
+                        "}"
+                        "QScrollBar::handle{"
+                        "background: #cadce7;" // 滑块颜色
+                        "border-radius:6px;"
+                        "min-height:50px;"
+                        "}"
+                        "QScrollBar::handle:hover{"
+                        "background: #4ea0ea;"
+                        "}"
+                        "QScrollBar::add-line{"
+                        "border-style:outset;"
+                        "}"
+                        "QScrollBar::sub-line{"
+                        "border:0px;"
+                        "}"
+                        "QScrollBar::sub-page{"
+                        "background: white;"
+                        "}"
+                        "QScrollBar::add-page{"
+                        "background:white;"
+                        "}"
+                        "QTableView {"
+                        "color: #3a3a3a;" //表格内文字颜色
+                        "gridline-color:white;" //表格内框颜色
+                        "background-color: white;"
+                        "alternate-background-color: #f5f5f5;" // 奇偶行颜色
+                        "selection-color: white;" //选中时颜色
+                        "selection-background-color: #4ea0ea;"  //选中的背景色
+                        "border: 0px;"
+                        "padding: 2px 4px;"
+                        "height: 20;"
+                        "}"
+                        "QHeaderView{"
+                        "color: #5b5b5b;"
+                        "font: bold 8pt;"
+                        "background-color: white;"
+                        "border: 0px;"
+                        "}");
+    view->setFont(QFont("微软雅黑", 8));
+    view->setAlternatingRowColors(true);
+    view->resizeRowsToContents();
+
+    /*----------------选择列表里的文件后----------------*/
+    connect(view->selectionModel(), &QItemSelectionModel::currentRowChanged, this, [=](QModelIndex currentIndex, QModelIndex prevIndex){
+        if (currentIndex!=prevIndex)
+        {
+            auto url = model->data(model->index(currentIndex.row(), 6)).toString();
+            /*--------重画时域波形--------*/
+            QList<qint16> rawdata;
+            ReadWav(url, rawdata);
+            chart->removeSeries(series);
+            series->clear();
+            for (int i=0; i<rawdata.size(); i++)
+            {
+                *series << QPointF(i, rawdata[i]);
+            }
+            chartView->resize(chartView->size()+QSize(1, 1));
+            chartView->resize(chartView->size()-QSize(1, 1));
+            chart->addSeries(series);
+            /*-------重画时频图------------*/
+            drawSpecgram(image, rawdata);
+            pixmap->convertFromImage(image);
+            ui->cardTimeFreLayout->addWidget(specgram);
+            ui->cardTimeFreLayout->setAlignment(Qt::AlignCenter);
+            specgram->setPixmap(*pixmap);
+            /*---------重置播放列表---------*/
+            mplayer->setMedia(QUrl::fromLocalFile(url));
+            resetPlayer(*mplayer);
+            /*---------设置播放器标题--------*/
+            auto info = model->data(model->index(currentIndex.row(), 1)).toString();
+            auto memo = model->data(model->index(currentIndex.row(), 5)).toString();
+            auto date = model->data(model->index(currentIndex.row(), 0)).toString();
+            auto isNormal = model->data(model->index(currentIndex.row(), 2)).toString();
+            ui->musicName->setText(info);
+            ui->windFarm->setText(memo);
+            ui->date->setText(date);
+            if(isNormal=="正常") ui->musicLogo->setStyleSheet("background-color: #4ea0ea;"
+                                                            "border-radius: 10px;"
+                                                            "color: white;");
+            else ui->musicLogo->setStyleSheet("background-color: #eb4f50;"
+                                              "border-radius: 10px;"
+                                              "color: white;");
+
+
+        }
+
+    });
+
+
+
+
+}
+
+void PageTwo::showPixmap(QString str)
+{
+    picture->setPixmap(QPixmap(str));
 }
 

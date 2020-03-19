@@ -140,12 +140,10 @@ MainWindow::MainWindow(QWidget *parent) :
     ui->scrollArea->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
 
 
-//    ui->scrollArea->setBackgroundRole(QPalette::Dark);
-
-//    nav->setStyleSheet("QScrollBar:vertical{"
-//                       "background-color: red;"
-//                       "}");
-
+    /*-----------载入数据库----------*/
+    sql tempSql;
+    QString path = "D:/Code/QT/VoicePrint2/data";
+    tempSql.getFileName(path);
     /*---------------------------实现导航栏切换功能------------------------------*/
 
     ui->center->setMinimumSize(1366, 648);
@@ -154,15 +152,16 @@ MainWindow::MainWindow(QWidget *parent) :
     homeWT = new PageHome;
     homeWT->setSizePolicy(QSizePolicy::Expanding,QSizePolicy::Expanding);
     ui->centerRightLayout->addWidget(homeWT,  Qt::AlignLeft);
-    homeWT->hide();
+    //    homeWT->hide();
 
     /*新建【风机叶片】页面*/
     bladePage = new PageTwo;
+    bladePage->showDBS(tempSql.tempDb, "直升机旋翼");
+    bladePage->showPixmap("D:\\Code\\QT\\VoicePrint\\image\\icon\\intro_blade.png");
     bladePage->setSizePolicy(QSizePolicy::Expanding,QSizePolicy::Expanding);
-    //    bladePage->setFixedWidth(2000);
     ui->centerRightLayout->addWidget(bladePage,  Qt::AlignLeft);
     ui->centerRightLayout->setSpacing(0);
-    //    bladePage->hide();
+    bladePage->hide();
 
     /*切换*/
     connect(nav, &NavigationBar::currentItemChanged, this, [=](QString &item){

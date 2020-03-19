@@ -31,6 +31,8 @@
 #include <QSqlDatabase>
 #include <sql.h>
 
+QT_CHARTS_USE_NAMESPACE
+
 namespace Ui {
 class PageTwo;
 }
@@ -41,6 +43,8 @@ class PageTwo : public QWidget
 
 public:
     explicit PageTwo(QWidget *parent = nullptr);
+    void showDBS(QSqlDatabase db, const QString categorySub);
+    void showPixmap(const QString str);
     ~PageTwo();
 
 protected:
@@ -60,6 +64,14 @@ private:
     int testMin = INT_MAX;
     QImage image;
     QPixmap *pixmap;
+    QSqlQueryModel *model;
+    QTableView *view;
+    QChart *chart;
+    QLineSeries *series;
+    QMediaPlayer *mplayer;
+    QChartView *chartView;
+
+
     int timeFreAxisXScale=0;
     int fs = 44100;
     int nfft_ = 4410;
