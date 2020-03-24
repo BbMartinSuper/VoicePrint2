@@ -15,10 +15,8 @@ CardTag::CardTag(QWidget *parent) : QWidget(parent)
 
     /*-----------------圆角阴影--------------------*/
     testWidget = new QWidget(this);
-//    this->setContentsMargins(0,0,20,20);
     testWidget->setGeometry(10,10,0,0);  //框框往右下边挪一点点，给左上阴影预留位置
     testWidget->setObjectName("testWidget");
-//    testWidget->setProperty("class", "border_radius");
     testWidget->setStyleSheet("#testWidget{"
                         "background-color: white;"
                         "border-radius: 10px;"
@@ -55,10 +53,7 @@ void CardTag::setTitle(const QString &text)
 
 void CardTag::setMiniSize(const int &width, const int &height)
 {
-//    testWidget->setMinimumSize(width, height);
     testWidget->setFixedSize(width, height);
-//    qDebug() << "宽：" <<this->size().width();
-//    qDebug() << "高：" <<this->size().height();
     testWidget->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
 }
 
@@ -67,7 +62,9 @@ void CardTag::resizeEvent(QResizeEvent *)
     currentWidth = this->width();
     currentHeight = this->height();
     emit currentSize(currentWidth, currentHeight);
-    testWidget->setFixedSize(this->width()-20, this->height()-20);
+    if (currentHeight>20) testWidget->setFixedSize(this->width()-20, this->height()-20);
+    //    qDebug() << "宽：" <<this->size().width();
+//        qDebug() << "高：" <<this->height();
 //    testWidget->setFixedSize(this->width(), this->height());
 }
 

@@ -21,6 +21,7 @@ public:
     explicit NavigationBar(QWidget *parent = nullptr);
     void addItem(const QList<QString> &titleList);
     void setWidth(int &wid);
+    QMap<QString, QChar> logoList;
 
 protected:
     void paintEvent(QPaintEvent *);
@@ -38,7 +39,6 @@ private:
     /*关于字体设置*/
     int logoFontId;
     QFont itemFont;
-    QMap<QString, QChar> logoList;
     QString logoFontName;
     QFont logoIconFont;
 

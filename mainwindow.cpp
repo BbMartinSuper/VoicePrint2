@@ -110,6 +110,27 @@ MainWindow::MainWindow(QWidget *parent) :
     logoList["变桨系统"] = 0xe901;
     logoList["偏航系统"] = 0xe90a;
     logoList["主齿轮箱"] = 0xe906;
+    logoList["直升机旋翼"] = 0xe922;
+    logoList["潜艇螺旋桨"] = 0xe914;
+    logoList["UUV"] = 0xe913;
+    logoList["金刚石顶锤"] = 0xe915;
+    logoList["机床"] = 0xe90f;
+    logoList["火车滚动轴承"] = 0xe91a;
+    logoList["高电受电弓"] = 0xe921;
+    logoList["火车通过"] = 0xe910;
+    logoList["羊"] = 0xe911;
+    logoList["鸟"] = 0xe927;
+    logoList["狗"] = 0xe919;
+    logoList["鲸鱼"] = 0xe923;
+    logoList["生病"] = 0xe912;
+    logoList["年龄"] = 0xe91d;
+    logoList["情绪"] = 0xe91c;
+    logoList["行为"] = 0xe91b;
+    logoList["风"] = 0xe917;
+    logoList["雷电"] = 0xe91f;
+    logoList["下雨"] = 0xe924;
+
+    nav->logoList = logoList;
 
     ui->centerLayout->setAlignment(Qt::AlignLeft);
     ui->scrollArea->setWidget(nav);
