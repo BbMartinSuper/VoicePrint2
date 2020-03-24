@@ -6,7 +6,7 @@ NavigationBar::NavigationBar(QWidget *parent) : QWidget(parent)
     setMinimumWidth(navWidth);
     backgroundColor = "#F0F0F0"; //f0f0f0
     selectedColor = "#4EA0EA"; //4ea0ea
-    rowHeight = 42;
+    rowHeight = 50;
     currentIndex = 0;  // 默认最开始显示的页面index
     lastIndex = currentIndex;
 
@@ -47,14 +47,14 @@ void NavigationBar::addItem(const QList<QString> &titleList)
         {
             listItems << titleList[i];
         }
-        listItems << "empty";
+//        listItems << "empty";
     }
     else {
         isUnfold.insert(titleList[0], false);
         init++;
         // 初始化最终要画的列表
         listItems << titleList[0];
-        listItems << "empty";
+//        listItems << "empty";
     }
 
 
@@ -84,7 +84,7 @@ void NavigationBar::paintEvent(QPaintEvent *)
         /*绘制选中时的蓝色圆角矩形*/
         if (count==currentIndex) {
             QPainterPath itemPath;
-            itemPath.addRoundedRect(12, count * rowHeight+24, width()-12-12, 33, 7, 7);
+            itemPath.addRoundedRect(12, count * rowHeight+rowHeight*0.55, width()-12-13, 33, 7, 7);
             painter.fillPath(itemPath, QColor(selectedColor));
             painter.setFont(itemFont);
         }
@@ -153,11 +153,11 @@ void NavigationBar::mousePressEvent(QMouseEvent *e)
         if (isUnfold[fatherItems[i]]==true) {
             listItems << fatherItems[i];
             listItems << childrenItems[fatherItems[i]];
-            listItems << "empty";
+//            listItems << "empty";
         }
         else {
             listItems << fatherItems[i];
-            listItems << "empty";
+//            listItems << "empty";
         }
     }
 

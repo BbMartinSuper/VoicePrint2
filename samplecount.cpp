@@ -63,7 +63,7 @@ void SampleCount::paintEvent(QPaintEvent *) {
     painter.setPen(QColor("#212121"));
     titleFont.setPixelSize(16*marginTop/130);
     painter.setFont(titleFont);
-    painter.drawText(QRect(110*marginLeft/363, 21*marginTop/130, 100, 30), Qt::AlignLeft, titleText);
+    painter.drawText(QRect(110*marginLeft/363, 21*marginTop/130, 150, 30), Qt::AlignLeft, titleText);
     /*画数量*/
     numberFont.setPixelSize(36*marginTop/130);
     painter.setFont(numberFont);

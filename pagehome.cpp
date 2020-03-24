@@ -75,8 +75,8 @@ PageHome::PageHome(QWidget *parent) :
     cardLayout->setVerticalSpacing(30);
 
     /*-------------设置图片--------------*/
-
-    ui->pic->setPixmap(QPixmap("../VoicePrint/image/icon/wind_turbine.png"));
+    imageURL = "../VoicePrint/image/icon/wind_turbine.png";
+    ui->pic->setPixmap(QPixmap(imageURL));
     ui->pic->setScaledContents(true);
     ui->pic->setMinimumSize(350, 620);
 }

@@ -114,7 +114,7 @@ MainWindow::MainWindow(QWidget *parent) :
     logoList["潜艇螺旋桨"] = 0xe914;
     logoList["UUV"] = 0xe913;
     logoList["金刚石顶锤"] = 0xe915;
-    logoList["机床"] = 0xe90f;
+    logoList["机床"] = 0xe918;
     logoList["火车滚动轴承"] = 0xe91a;
     logoList["高电受电弓"] = 0xe921;
     logoList["火车通过"] = 0xe910;
@@ -178,15 +178,34 @@ MainWindow::MainWindow(QWidget *parent) :
 
 
     /*新建【风电机组】页面*/
-    homeWT = new PageHome;
-    homeWT->logoList = logoList;
-    homeWT->query = tempSql.query;
-    homeWT->countBox("风机叶片");
-    homeWT->countBox("变桨系统");
-    homeWT->countBox("偏航系统");
-    homeWT->countBox("主齿轮箱");
-    homeWT->setSizePolicy(QSizePolicy::Expanding,QSizePolicy::Expanding);
-    ui->centerRightLayout->addWidget(homeWT,  Qt::AlignLeft);
+    PageHome *homeWT = new PageHome;
+    addCategoryPri(homeWT, {"风机叶片", "变桨系统", "偏航系统", "主齿轮箱"});
+    homeWT->show();
+
+    /*新建【军事领域】页面*/
+    PageHome *homeArmy = new PageHome;
+    addCategoryPri(homeArmy, {"直升机旋翼", "潜艇螺旋桨", "UUV"});
+
+    /*新建【工业加工】页面*/
+    PageHome *homeIndu = new PageHome;
+    addCategoryPri(homeIndu, {"金刚石顶锤", "机床"});
+
+    /*新建【交通运输】页面*/
+    PageHome *homeTransport = new PageHome;
+    addCategoryPri(homeTransport, {"火车滚动轴承", "高电受电弓", "火车通过"});
+
+    /*新建【自然界动物】页面*/
+    PageHome *homeAnimals = new PageHome;
+    addCategoryPri(homeAnimals, {"羊", "鸟", "狗", "鲸鱼"});
+
+    /*新建【人】页面*/
+    PageHome *homeHuman = new PageHome;
+    addCategoryPri(homeHuman, {"生病", "年龄", "情绪", "行为"});
+
+    /*新建【自然环境】页面*/
+    PageHome *homeClimate = new PageHome;
+    addCategoryPri(homeClimate, {"风", "雷电", "下雨"});
+
 
 
     /*新建【风机叶片】页面*/
@@ -195,19 +214,108 @@ MainWindow::MainWindow(QWidget *parent) :
 
     /*新建【变桨系统】页面*/
     PageTwo *varPitchPage = new PageTwo;
-    addCategorySub(varPitchPage, "变桨系统", "D:\\Code\\QT\\VoicePrint\\image\\icon\\intro_blade.png");
+    addCategorySub(varPitchPage, "变桨系统", "");
 
     /*新建【偏航系统】页面*/
     PageTwo *yawSystemPage = new PageTwo;
-    addCategorySub(yawSystemPage, "偏航系统", "D:\\Code\\QT\\VoicePrint\\image\\icon\\intro_blade.png");
+    addCategorySub(yawSystemPage, "偏航系统", "");
 
     /*新建【主齿轮箱】页面*/
-    PageTwo *gear = new PageTwo;
-    addCategorySub(gear, "主齿轮箱", "D:\\Code\\QT\\VoicePrint\\image\\icon\\intro_blade.png");
+    PageTwo *gearPage = new PageTwo;
+    addCategorySub(gearPage, "主齿轮箱", "");
 
     /*新建【直升机旋翼】页面*/
-    PageTwo *helicoper = new PageTwo;
-    addCategorySub(helicoper, "直升机旋翼", "D:\\Code\\QT\\VoicePrint\\image\\icon\\intro_blade.png");
+    PageTwo *helicoperPage = new PageTwo;
+    addCategorySub(helicoperPage, "直升机旋翼", "");
+
+
+    /*新建【潜艇螺旋桨】页面*/
+    PageTwo *submarinePage = new PageTwo;
+    addCategorySub(submarinePage, "潜艇螺旋桨", "");
+
+
+    /*新建【UUV】页面*/
+    PageTwo *UUVPage = new PageTwo;
+    addCategorySub(UUVPage, "UUV", "");
+
+
+    /*新建【金刚石顶锤】页面*/
+    PageTwo *hammerPage = new PageTwo;
+    addCategorySub(hammerPage, "金刚石顶锤", "");
+
+
+    /*新建【机床】页面*/
+    PageTwo *toolPage = new PageTwo;
+    addCategorySub(toolPage, "机床", "");
+
+
+    /*新建【火车滚动轴承】页面*/
+    PageTwo *bearingPage = new PageTwo;
+    addCategorySub(bearingPage, "火车滚动轴承", "");
+
+
+    /*新建【高电受电弓】页面*/
+    PageTwo *highVoltagePage = new PageTwo;
+    addCategorySub(highVoltagePage, "高电受电弓", "");
+
+
+    /*新建【火车通过】页面*/
+    PageTwo *trainPassPage = new PageTwo;
+    addCategorySub(trainPassPage, "火车通过", "");
+
+
+    /*新建【羊】页面*/
+    PageTwo *sheepPage = new PageTwo;
+    addCategorySub(sheepPage, "羊", "");
+
+
+    /*新建【鸟】页面*/
+    PageTwo *birdPage = new PageTwo;
+    addCategorySub(birdPage, "鸟", "");
+
+
+    /*新建【狗】页面*/
+    PageTwo *dogPage = new PageTwo;
+    addCategorySub(dogPage, "狗", "");
+
+    /*新建【鲸鱼】页面*/
+    PageTwo *whalePage = new PageTwo;
+    addCategorySub(whalePage, "鲸鱼", "");
+
+
+    /*新建【生病】页面*/
+    PageTwo *illPage = new PageTwo;
+    addCategorySub(illPage, "生病", "");
+
+
+    /*新建【年龄】页面*/
+    PageTwo *agePage = new PageTwo;
+    addCategorySub(agePage, "年龄", "");
+
+
+    /*新建【情绪】页面*/
+    PageTwo *emotionPage = new PageTwo;
+    addCategorySub(emotionPage, "情绪", "");
+
+
+    /*新建【行为】页面*/
+    PageTwo *actionPage = new PageTwo;
+    addCategorySub(actionPage, "行为", "");
+
+
+    /*新建【风】页面*/
+    PageTwo *windPage = new PageTwo;
+    addCategorySub(windPage, "风", "");
+
+
+    /*新建【雷电】页面*/
+    PageTwo *lightningPage = new PageTwo;
+    addCategorySub(lightningPage, "雷电", "");
+
+
+    /*新建【下雨】页面*/
+    PageTwo *rainPage = new PageTwo;
+    addCategorySub(rainPage, "下雨", "");
 
 
     /*------切换菜单栏--------*/
@@ -215,6 +323,30 @@ MainWindow::MainWindow(QWidget *parent) :
         qDebug() << item;
         if (item=="风力发电") {
             switchCategoryPri(homeWT);
+        }
+        else if (item=="军事领域") {
+            homeWT->hide();
+            switchCategoryPri(homeArmy);
+        }
+        else if (item=="工业加工") {
+            homeWT->hide();
+            switchCategoryPri(homeIndu);
+        }
+        else if (item=="交通运输") {
+            homeWT->hide();
+            switchCategoryPri(homeTransport);
+        }
+        else if (item=="自然界动物") {
+            homeWT->hide();
+            switchCategoryPri(homeAnimals);
+        }
+        else if (item=="人") {
+            homeWT->hide();
+            switchCategoryPri(homeHuman);
+        }
+        else if (item=="自然环境") {
+            homeWT->hide();
+            switchCategoryPri(homeClimate);
         }
         else if (item=="风机叶片") {
             homeWT->hide();
@@ -230,11 +362,83 @@ MainWindow::MainWindow(QWidget *parent) :
         }
         else if (item=="主齿轮箱") {
             homeWT->hide();
-            switchCategorySub(gear);
+            switchCategorySub(gearPage);
         }
         else if (item=="直升机旋翼") {
             homeWT->hide();
-            switchCategorySub(helicoper);
+            switchCategorySub(helicoperPage);
+        }
+        else if (item=="潜艇螺旋桨") {
+            homeWT->hide();
+            switchCategorySub(submarinePage);
+        }
+        else if (item=="UUV") {
+            homeWT->hide();
+            switchCategorySub(UUVPage);
+        }
+        else if (item=="金刚石顶锤") {
+            homeWT->hide();
+            switchCategorySub(hammerPage);
+        }
+        else if (item=="机床") {
+            homeWT->hide();
+            switchCategorySub(toolPage);
+        }
+        else if (item=="火车滚动轴承") {
+            homeWT->hide();
+            switchCategorySub(bearingPage);
+        }
+        else if (item=="高电受电弓") {
+            homeWT->hide();
+            switchCategorySub(highVoltagePage);
+        }
+        else if (item=="火车通过") {
+            homeWT->hide();
+            switchCategorySub(trainPassPage);
+        }
+        else if (item=="羊") {
+            homeWT->hide();
+            switchCategorySub(sheepPage);
+        }
+        else if (item=="鸟") {
+            homeWT->hide();
+            switchCategorySub(birdPage);
+        }
+        else if (item=="狗") {
+            homeWT->hide();
+            switchCategorySub(dogPage);
+        }
+        else if (item=="鲸鱼") {
+            homeWT->hide();
+            switchCategorySub(whalePage);
+        }
+        else if (item=="生病") {
+            homeWT->hide();
+            switchCategorySub(illPage);
+        }
+        else if (item=="年龄") {
+            homeWT->hide();
+            switchCategorySub(agePage);
+        }
+        else if (item=="情绪") {
+            homeWT->hide();
+            switchCategorySub(emotionPage);
+        }
+        else if (item=="行为") {
+            homeWT->hide();
+            switchCategorySub(actionPage);
+        }
+        else if (item=="风") {
+            homeWT->hide();
+            switchCategorySub(windPage);
+        }
+        else if (item=="雷电") {
+            homeWT->hide();
+            switchCategorySub(lightningPage);
+        }
+        else if (item=="下雨") {
+            homeWT->hide();
+            switchCategorySub(rainPage);
         }
 
     });
@@ -244,7 +448,7 @@ MainWindow::MainWindow(QWidget *parent) :
 
 void MainWindow::resizeEvent(QResizeEvent *)
 {
-    int scrollWid = width()*0.148;
+    int scrollWid = width()*0.16;  //0.148
     int navWid = scrollWid-10;
     nav->setWidth(navWid);
     ui->scrollArea->setFixedWidth(scrollWid);
@@ -334,9 +538,30 @@ void MainWindow::addCategorySub(PageTwo *page, const QString name, const QString
     categorySubList.append(page);
 }
 
+void MainWindow::addCategoryPri(PageHome *page,
+                                const QList<QString> subList,
+                                const QString imageURL)
+{
+
+    page->logoList = logoList;
+    page->query = tempSql.query;
+    page->imageURL = imageURL;
+    for (int i=0; i<subList.size(); i++) {
+        page->countBox(subList[i]);
+    }
+    page->setSizePolicy(QSizePolicy::Expanding,QSizePolicy::Expanding);
+    ui->centerRightLayout->addWidget(page,  Qt::AlignLeft);
+    categoryPriList.append(page);
+    page->hide();
+
+}
+
 void MainWindow::switchCategorySub(PageTwo *page)
 {
     page->show();
+    for (int i=0; i<categoryPriList.size(); i++) {
+        categoryPriList[i]->hide();
+    }
     for (int i=0; i<categorySubList.size(); i++)
     {
         if (categorySubList[i]==page) continue;
@@ -350,6 +575,11 @@ void MainWindow::switchCategorySub(PageTwo *page)
 void MainWindow::switchCategoryPri(PageHome *page)
 {
     page->show();
+    for (int i=0; i<categoryPriList.size(); i++)
+    {
+        if (categoryPriList[i]==page) continue;
+        categoryPriList[i]->hide();
+    }
     for (int i=0; i<categorySubList.size(); i++)
     {
         categorySubList[i]->hide();

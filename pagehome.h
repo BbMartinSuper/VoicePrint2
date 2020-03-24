@@ -31,6 +31,7 @@ public:
     void countBox(QString title);
     QMap<QString, QChar> logoList;
     QSqlQuery query;
+    QString imageURL;
     ~PageHome();
 
 protected:
