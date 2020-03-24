@@ -37,6 +37,13 @@ PageTwo::PageTwo(QWidget *parent) :
     ui->cardTimeFre->setTitle("时频图像");
     ui->cardTimeFre->setMiniSize(270-5, 245-20);
 
+    /*初始化汉明窗*/
+    for (int i = 0; i < nfft_; ++i) {
+        double a = 0.46;
+        double temp = (1-a) - a*cos(2*3.1415926*i/(nfft_-1));
+        hanmming.insert(i, temp);
+    }
+
     drawSpecgram(image, initdata);
     specgram = new QLabel;
     pixmap=new QPixmap();
@@ -71,6 +78,8 @@ PageTwo::PageTwo(QWidget *parent) :
     {
         *series << QPointF(i, initdata[i]);
     }
+//    series->setPen(QPen(QColor("rgba(78, 160, 234, 100)"), 2));
+//    series->setColor(QColor(qRgba(78, 160, 234, 0.5)));  // #009519 #4ea0ea rgba(78,160,234,100)
     chart = new QChart();
     chart->legend()->hide();
     chart->setBackgroundVisible(false);
@@ -645,14 +654,6 @@ void PageTwo::drawSpecgram(QImage &image, QList<qint16> &data)
     image = QImage(imageWeight, imageHeight, QImage::Format_ARGB32);
     image.fill(QColor("#EF80A2"));
 
-    /*构造汉明窗*/
-    QList<double> hanmming;
-    hanmming.clear();
-    for (int i = 0; i < nfft_; ++i) {
-        double a = 0.46;
-        double temp = (1-a) - a*cos(2*3.1415926*i/(nfft_-1));
-        hanmming.insert(i, temp);
-    }
 
     /*对每帧做处理*/
     for (int i=0; i<numFrame_;++i) {

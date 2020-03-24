@@ -28,10 +28,9 @@ class PageHome : public QWidget
 
 public:
     explicit PageHome(QWidget *parent = nullptr);
-    void countBox(QSqlQuery query,
-                  QString logo,
-                  QString title,
-                  QString color);
+    void countBox(QString title);
+    QMap<QString, QChar> logoList;
+    QSqlQuery query;
     ~PageHome();
 
 protected:
@@ -42,7 +41,9 @@ private:
     Ui::PageHome *ui;
 
     QGridLayout *cardLayout;
-    QList<QWidget*> list;
+    QList<QWidget*> widgetList;
+    QList<QString> circleList;
+    QList<QString> colorList;
     QWidget *card1, *card2, *card3, *card4, *card5, *card6, *card7, *card8;
 
     int count=0;

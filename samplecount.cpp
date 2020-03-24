@@ -17,6 +17,10 @@ SampleCount::SampleCount(QWidget *parent) : QWidget(parent)
     numberFont.setBold(true);
     discribeFont.setFamily("微软雅黑");
     discribeFont.setPixelSize(13);
+    logoFontId = QFontDatabase::addApplicationFont("..\\VPsystem\\resource\\font\\icomoon.ttf");
+    logoFontName = QFontDatabase::applicationFontFamilies(logoFontId).at(0);
+    logoIconFont = QFont(logoFontName);
+    logoIconFont.setPointSize(22);
 
     /*设置属性*/
     titleText = "风机叶片";
@@ -24,18 +28,21 @@ SampleCount::SampleCount(QWidget *parent) : QWidget(parent)
     normalCount = 200;
     typeColor = "#F88397";
     logoPath = "../VoicePrint/image/icon/png_blade.png";
+    logoText = 0xe906;
 
 
 }
 
 
-void SampleCount::setAttribute(QString logo, QString title, QString color, int all, int normal)
+void SampleCount::setAttribute(QString logoCircle, QString title, QString color, int all, int normal, QChar logoChar)
 {
     titleText = title;
     allCount = all;
     normalCount = normal;
-    logoPath = logo;
+    logoPath = logoCircle;
     typeColor = color;
+    logoText = logoChar;
+    update();
 
 }
 
@@ -48,7 +55,10 @@ void SampleCount::paintEvent(QPaintEvent *) {
     QPixmap logo;
     logo.load(logoPath);
     painter.drawPixmap(20*marginLeft/363, 20*marginTop/130, 68*marginTop/130, 68*marginTop/130, logo);
-//    qDebug() << logo.width();
+    logoIconFont.setPointSize(21*marginLeft/363);
+    painter.setFont(logoIconFont);
+    painter.setPen(QColor("#FFFFFF"));
+    painter.drawText(QRectF(35.7*marginLeft/363, 35*marginTop/130, 68*marginTop/130, 68*marginTop/130), QChar(logoText));
     /*画标题*/
     painter.setPen(QColor("#212121"));
     titleFont.setPixelSize(16*marginTop/130);

@@ -21,14 +21,20 @@ PageHome::PageHome(QWidget *parent) :
     card7 = new QWidget;
     card8 = new QWidget;
 
-    list << card1 << card2 << card3 << card4 <<
-            card5 << card6 << card7 << card8;
+    widgetList << card1 << card2 << card3 << card4 <<
+                  card5 << card6 << card7 << card8;
+    circleList << "D:\\Code\\QT\\VoicePrint2\\image\\icon\\circle_pink.png"
+               << "D:\\Code\\QT\\VoicePrint2\\image\\icon\\circle_green.png"
+               << "D:\\Code\\QT\\VoicePrint2\\image\\icon\\circle_orange.png"
+               << "D:\\Code\\QT\\VoicePrint2\\image\\icon\\circle_blue.png";
+    colorList << "#f88397" << "#31cdcc" << "#fda15e" << "829de0";
 
-//    ui->scrollArea->setWidget()
+
+
     cardLayout = new QGridLayout;
     ui->widgetContents->setLayout(cardLayout);
 
-
+    /*---------设置滚动条样式----------*/
     ui->scrollArea->setStyleSheet("QScrollArea {background-color:transparent;}");
     ui->scrollArea->viewport()->setStyleSheet("background-color:transparent;");
     setStyleSheet("QScrollArea{"
@@ -60,7 +66,7 @@ PageHome::PageHome(QWidget *parent) :
                   "QScrollBar::add-page{"
                   "background: white;"
                   "}");
-//    ui->scrollArea->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+    //    ui->scrollArea->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
 
 
     ui->cardLayout->setContentsMargins(0,10,0,10);
@@ -76,10 +82,7 @@ PageHome::PageHome(QWidget *parent) :
 }
 
 
-void PageHome::countBox(QSqlQuery query,
-                       QString logo="../VoicePrint/image/icon/png_blade.png",
-                       QString title="风机叶片",
-                       QString color="#F88397")
+void PageHome::countBox(QString title="风机叶片")
 {
     /*--------查询数据库---------*/
     query.exec(QString("SELECT isNormal FROM form WHERE categorySub=='%1'").arg(title));
@@ -87,10 +90,10 @@ void PageHome::countBox(QSqlQuery query,
     while(query.next()) cateCount++;
     query.exec(QString("SELECT isNormal FROM form WHERE categorySub=='%1' AND isNormal='正常'").arg(title));
     while(query.next()) normalCount++;
-//    qDebug()<<QString("在种类：%1中，一共有%2条记录，其中正常为%3个").arg(title).arg(cateCount).arg(normalCount);
+    //    qDebug()<<QString("在种类：%1中，一共有%2条记录，其中正常为%3个").arg(title).arg(cateCount).arg(normalCount);
 
     /*--------设置小卡片样式------*/
-    QWidget *testWidget = list[count];
+    QWidget *testWidget = widgetList[count];
     testWidget->setObjectName("testWidget");
     testWidget->setProperty("class", "border_radius");
     testWidget->setStyleSheet(".border_radius{"
@@ -104,7 +107,7 @@ void PageHome::countBox(QSqlQuery query,
     testWidgetShadow->setOffset(0, 0);
     testWidget->setGraphicsEffect(testWidgetShadow);
     SampleCount *blade = new SampleCount;
-    blade->setAttribute(logo, title, color, cateCount, normalCount);
+    blade->setAttribute(circleList[count%4], title, colorList[count%4], cateCount, normalCount, logoList[title]);
     cardLayout->addWidget(testWidget, count/2, count%2, 1, 1, Qt::AlignLeft);  // 设置文字描述框占比
     QHBoxLayout *mini_layout = new QHBoxLayout(testWidget);
     mini_layout->addWidget(blade, Qt::AlignLeft);
@@ -118,11 +121,11 @@ void PageHome::resizeEvent(QResizeEvent *)
     int cardWid = (textWid / 2 - 22)*0.99;
     int cardHeight = (cardWid * 130 /360)*0.99;
     for (int i=0; i<count; i++) {
-        list[i]->setFixedSize(cardWid,cardHeight);
+        widgetList[i]->setFixedSize(cardWid,cardHeight);
     }
     ui->textCard->setFixedWidth(textWid-3);
     ui->scrollArea->setFixedSize(textWid, textWid*305/770);
-//    qDebug()<<textWid;
+    //    qDebug()<<textWid;
 }
 
 PageHome::~PageHome()

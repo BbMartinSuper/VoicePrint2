@@ -103,10 +103,15 @@ MainWindow::MainWindow(QWidget *parent) :
     nav->addItem({"工业加工", "金刚石顶锤", "机床"});
     nav->addItem({"交通运输", "火车滚动轴承", "高电受电弓", "火车通过"});
     nav->addItem({"自然界动物", "羊", "鸟", "狗", "鲸鱼"});
-    nav->addItem({"人", "婴儿", "老人", "感冒", "敲击"});
+    nav->addItem({"人", "生病", "年龄", "情绪", "行为"});
     nav->addItem({"自然环境", "风", "雷电", "下雨"});
+
+    logoList["风机叶片"] = 0xe908;
+    logoList["变桨系统"] = 0xe901;
+    logoList["偏航系统"] = 0xe90a;
+    logoList["主齿轮箱"] = 0xe906;
+
     ui->centerLayout->setAlignment(Qt::AlignLeft);
-    //    ui->centerLayout->addWidget(nav,  Qt::AlignLeft);
     ui->scrollArea->setWidget(nav);
     setStyleSheet("QScrollArea{"
                   "border: none;"
@@ -153,24 +158,14 @@ MainWindow::MainWindow(QWidget *parent) :
 
     /*新建【风电机组】页面*/
     homeWT = new PageHome;
+    homeWT->logoList = logoList;
+    homeWT->query = tempSql.query;
+    homeWT->countBox("风机叶片");
+    homeWT->countBox("变桨系统");
+    homeWT->countBox("偏航系统");
+    homeWT->countBox("主齿轮箱");
     homeWT->setSizePolicy(QSizePolicy::Expanding,QSizePolicy::Expanding);
     ui->centerRightLayout->addWidget(homeWT,  Qt::AlignLeft);
-    homeWT->countBox(tempSql.query,
-                     "../VoicePrint/image/icon/png_blade.png",
-                     "风机叶片",
-                     "#F88397");
-    homeWT->countBox(tempSql.query,
-                     "../VoicePrint/image/icon/png_var_pitch.png",
-                     "变桨系统",
-                     "#F88397");
-    homeWT->countBox(tempSql.query,
-                     "../VoicePrint/image/icon/png_yaw.png",
-                     "偏航系统",
-                     "#F88397");
-    homeWT->countBox(tempSql.query,
-                     "../VoicePrint/image/icon/png_gear.png",
-                     "主齿轮箱",
-                     "#F88397");
 
 
     /*新建【风机叶片】页面*/

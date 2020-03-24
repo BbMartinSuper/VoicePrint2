@@ -48,6 +48,7 @@ private:
     NavigationBar *nav;
     sql tempSql;
     QList<PageTwo*> categorySubList;
+    QMap<QString, QChar> logoList;
 
 
     bool isWinMax=false;

@@ -84,6 +84,7 @@ private:
 
     QFont logoIconFont;
     QString voiceUrl;
+    QList<double> hanmming;
 
 
     void resizeEvent(QResizeEvent *);

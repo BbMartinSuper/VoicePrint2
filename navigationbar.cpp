@@ -17,7 +17,6 @@ NavigationBar::NavigationBar(QWidget *parent) : QWidget(parent)
     logoFontName = QFontDatabase::applicationFontFamilies(logoFontId).at(0);
     logoIconFont = QFont(logoFontName);
     logoIconFont.setPointSize(11);
-    // logoList = {0xe908, 0xe901, 0xe90a, 0xe906, 0xe908, 0xe908};
     logoList["风机叶片"] = 0xe908;
     logoList["变桨系统"] = 0xe901;
     logoList["偏航系统"] = 0xe90a;
