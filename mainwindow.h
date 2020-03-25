@@ -48,7 +48,9 @@ private:
     NavigationBar *nav;
     sql tempSql;
     QList<PageTwo*> categorySubList;
+    QList<QString> categorySubTextList;
     QList<PageHome*> categoryPriList;
+    QList<QString> categoryPriTextList;
     QMap<QString, QChar> logoList;
 
 

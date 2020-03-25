@@ -30,6 +30,8 @@
 #include <QSqlTableModel>
 #include <QSqlDatabase>
 #include <sql.h>
+#include <QItemSelectionModel>
+#include <QModelIndex>
 
 QT_CHARTS_USE_NAMESPACE
 
@@ -77,6 +79,7 @@ private:
     int fs = 44100;
     int nfft_ = 4410;
     int imageHeight = 1100;
+    int currentViewRowIndex;
     double musicPercent;
 
     QWidget *timeScroll;

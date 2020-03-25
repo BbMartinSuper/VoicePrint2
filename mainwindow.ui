@@ -34,8 +34,8 @@
    </property>
    <property name="minimumSize">
     <size>
-     <width>1366</width>
-     <height>768</height>
+     <width>1364</width>
+     <height>766</height>
     </size>
    </property>
    <property name="layoutDirection">

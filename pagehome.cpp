@@ -108,7 +108,7 @@ void PageHome::countBox(QString title="风机叶片")
     testWidget->setGraphicsEffect(testWidgetShadow);
     SampleCount *blade = new SampleCount;
     blade->setAttribute(circleList[count%4], title, colorList[count%4], cateCount, normalCount, logoList[title]);
-    cardLayout->addWidget(testWidget, count/2, count%2, 1, 1, Qt::AlignLeft);  // 设置文字描述框占比
+    cardLayout->addWidget(testWidget, count/2, count%2, 1, 1, Qt::AlignLeft|Qt::AlignTop);  // 设置文字描述框占比
     QHBoxLayout *mini_layout = new QHBoxLayout(testWidget);
     mini_layout->addWidget(blade, Qt::AlignLeft);
     mini_layout->setMargin(0);

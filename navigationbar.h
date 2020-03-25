@@ -22,6 +22,7 @@ public:
     void addItem(const QList<QString> &titleList);
     void setWidth(int &wid);
     QMap<QString, QChar> logoList;
+    QList<QString> fatherItems;  // 父节点合集
 
 protected:
     void paintEvent(QPaintEvent *);
@@ -44,7 +45,6 @@ private:
 
     /*关于节点标记*/
     QList<QString> listItems;   // 要画的列表
-    QList<QString> fatherItems;  // 父节点合集
     QMap<QString, bool> isUnfold;  // 父节点是否展开
     QMap<QString, QList<QString>> childrenItems; // 记录每个父节点拥有哪些子节点
     int init=0;

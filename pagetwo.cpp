@@ -21,10 +21,10 @@ PageTwo::PageTwo(QWidget *parent) :
     setAcceptDrops(true);
 
     /*读个文件*/
-//    voiceUrl = "D:\\2019年12月8日\\A02-20000227110540.wav";
+    //    voiceUrl = "D:\\2019年12月8日\\A02-20000227110540.wav";
     voiceUrl = "";;
     QList<qint16> initdata;  // 声音波形文件
-//    ReadWav(voiceUrl, initdata);
+    //    ReadWav(voiceUrl, initdata);
 
     /*初始化字体文件*/
     int logoFontId = QFontDatabase::addApplicationFont("..\\VPsystem\\resource\\font\\icomoon.ttf");
@@ -59,7 +59,6 @@ PageTwo::PageTwo(QWidget *parent) :
     //        specgram->setStyleSheet("background-color: rgba(255,0,0,25);"); // 滚动条Widget所在位置test
     /*画滑动播放条*/
     QHBoxLayout *timeScrollLayout = new QHBoxLayout(specgram);
-    //    QWidget *timeScroll = new QWidget();
     timeScroll = new QWidget();
     timeScrollLayout->setContentsMargins(0,0,0,0);
     timeScrollLayout->addWidget(timeScroll);
@@ -78,8 +77,8 @@ PageTwo::PageTwo(QWidget *parent) :
     {
         *series << QPointF(i, initdata[i]);
     }
-//    series->setPen(QPen(QColor("rgba(78, 160, 234, 100)"), 2));
-//    series->setColor(QColor(qRgba(78, 160, 234, 0.5)));  // #009519 #4ea0ea rgba(78,160,234,100)
+    //    series->setPen(QPen(QColor("rgba(78, 160, 234, 100)"), 2));
+    //    series->setColor(QColor(qRgba(78, 160, 234, 0.5)));  // #009519 #4ea0ea rgba(78,160,234,100)
     chart = new QChart();
     chart->legend()->hide();
     chart->setBackgroundVisible(false);
@@ -126,12 +125,12 @@ PageTwo::PageTwo(QWidget *parent) :
     ui->cardPic->setTitle("部件展示");
     ui->cardPic->setMiniSize(540-5, 210-15);
     picture = new QLabel();
-//    picture->setPixmap(QPixmap("D:\\Code\\QT\\VoicePrint\\image\\icon\\intro_blade.png"));
+    //    picture->setPixmap(QPixmap("D:\\Code\\QT\\VoicePrint\\image\\icon\\intro_blade.png"));
     picture->setFixedSize(530, 200);
     picture->setScaledContents(true);
     ui->cardPicLayout->addWidget(picture);
     ui->cardPic->setStyleSheet("background-color: rgba(255,255,255,0)");
-//    showPixmap("D:\\Code\\QT\\VoicePrint\\image\\icon\\intro_blade.png");
+    //    showPixmap("D:\\Code\\QT\\VoicePrint\\image\\icon\\intro_blade.png");
 
     /*--------------------------------------------------------------------*/
 
@@ -143,8 +142,8 @@ PageTwo::PageTwo(QWidget *parent) :
     /*初始化要播放的音乐*/
     mplayer = new QMediaPlayer(this);
     //    mplayer->setMedia(QUrl::fromLocalFile("D:\\Code\\QT\\VoicePrint\\image\\music\\test.wav"));
-//    mplayer->setMedia(QUrl::fromLocalFile(voiceUrl));
-//    mplayer->setVolume(100);
+    //    mplayer->setMedia(QUrl::fromLocalFile(voiceUrl));
+    //    mplayer->setVolume(100);
     mplayer->setNotifyInterval(50);
     timeAxisX->setRange(0, 1);
 
@@ -235,6 +234,42 @@ PageTwo::PageTwo(QWidget *parent) :
     ui->date->setText("请选择文件");
     ui->musicInfo->setStyleSheet("color: #525356;");
 
+    /*--------下一首事件---------*/
+    connect(ui->btnNext, &QPushButton::clicked, this, [=]{
+        if (currentViewRowIndex<model->rowCount()-1)
+        {
+            QString URL = model->data(model->index(currentViewRowIndex+1, 6)).toString();
+            mplayer->setMedia(QUrl::fromLocalFile(URL));
+            QItemSelectionModel *selectionModel = view->selectionModel();
+            selectionModel->select(QItemSelection(view->model()->index(currentViewRowIndex, 0, QModelIndex()),
+                                                  view->model()->index(currentViewRowIndex, 5, QModelIndex())),
+                                   QItemSelectionModel::Clear); // 清除当前选中行
+            selectionModel->select(QItemSelection(view->model()->index(currentViewRowIndex+1, 0, QModelIndex()),
+                                                  view->model()->index(currentViewRowIndex+1, 5, QModelIndex())),
+                                   QItemSelectionModel::Select); // 选中下一行（效果）
+            view->selectionModel()->setCurrentIndex(model->index(currentViewRowIndex+1, 0), QItemSelectionModel::Select);// 选中下一行（内容：可以触发选中信号）
+            qDebug()<<QString("按下一首按键之后播放：%1").arg(URL);
+        }
+    });
+
+    /*--------上一首事件---------*/
+    connect(ui->btnPrev, &QPushButton::clicked, this, [=]{
+        if (currentViewRowIndex>0)
+        {
+            QString URL = model->data(model->index(currentViewRowIndex-1, 6)).toString();
+            mplayer->setMedia(QUrl::fromLocalFile(URL));
+            QItemSelectionModel *selectionModel = view->selectionModel();
+            selectionModel->select(QItemSelection(view->model()->index(currentViewRowIndex, 0, QModelIndex()),
+                                                  view->model()->index(currentViewRowIndex, 5, QModelIndex())),
+                                   QItemSelectionModel::Clear);
+            selectionModel->select(QItemSelection(view->model()->index(currentViewRowIndex-1, 0, QModelIndex()),
+                                                  view->model()->index(currentViewRowIndex-1, 5, QModelIndex())),
+                                   QItemSelectionModel::Select);
+            view->selectionModel()->setCurrentIndex(model->index(currentViewRowIndex-1, 0), QItemSelectionModel::Select);
+            qDebug()<<QString("按上一首按键之后播放：%1").arg(URL);
+        }
+    });
+
     /*-----------播放键事件-----------*/
     isPlay = false;
     connect(ui->btnPlay, &QPushButton::clicked, this, [=]{
@@ -258,29 +293,29 @@ PageTwo::PageTwo(QWidget *parent) :
             ui->btnPlay->setFont(logoIconFont);
             ui->btnPlay->setText(QChar(0xe90d)); //切换成播放键
         }
-//        qDebug()<<"按键事件→现在播放状态是："<<isPlay;
+        //        qDebug()<<"按键事件→现在播放状态是："<<isPlay;
     });
 
 
-    /*positionChange事件，进度条随音乐播放往后挪*/
+    /*-----positionChange事件，进度条随音乐播放往后挪-------*/
     connect(mplayer, &QMediaPlayer::positionChanged, ui->playerSlider, [=](int position){
         ui->playerSlider->setValue(position);
         ui->currentTime->setText(formatTime(position));
         musicPercent = (double)position/mplayer->duration();
         update();
-//        qDebug() << "positionChange事件 发生啦！" << mplayer->mediaStatus();
-//        if (position>=mplayer->duration()) resetPlayer(*mplayer);  //进度条走到头的时候重置一下播放按钮
+        //        qDebug() << "positionChange事件 发生啦！" << mplayer->mediaStatus();
+        //        if (position>=mplayer->duration()) resetPlayer(*mplayer);  //进度条走到头的时候重置一下播放按钮
     });
 
 
-    /*slider拖动事件，实现拖放进度条音乐进度改变*/
+    /*-------slider拖动事件，实现拖放进度条音乐进度改变-------*/
     connect(ui->playerSlider, &QSlider::sliderReleased, this, [=]{
         int sliderCurrentPosition = ui->playerSlider->value();
         currentSeconds = sliderCurrentPosition;
         mplayer->setPosition(sliderCurrentPosition);
     });
 
-    /*mplayer的音乐长度改变事件，当新载入的音乐长度变换时，重置一下*/
+    /*------mplayer的音乐长度改变事件，当新载入的音乐长度变换时，重置一下--------*/
     connect(mplayer, &QMediaPlayer::durationChanged, this, [=]{
         ui->allTime->setText(formatTime(mplayer->duration())) ;
         timeFreAxisXScale = mplayer->duration()/1000;
@@ -288,9 +323,9 @@ PageTwo::PageTwo(QWidget *parent) :
         update();
     });
 
-    /*看看mediaplayer改变的事件*/
+    /*-------看看mediaplayer改变的事件------*/
     connect(mplayer, &QMediaPlayer::mediaStatusChanged, this, [=]{
-//        qDebug() <<"QMediaPlayer的状态改变啦："<< mplayer->mediaStatus();
+        //        qDebug() <<"QMediaPlayer的状态改变啦："<< mplayer->mediaStatus();
         if(mplayer->mediaStatus()==QMediaPlayer::EndOfMedia) resetPlayer();
     });
 
@@ -329,7 +364,7 @@ void PageTwo::resetPlayer()
     //    qDebug()<<"当前音乐长度（ms）："<<mplayer.duration();
     mplayer->pause();
     isPlay=false;
-//    qDebug()<<"触发了reset事件→现在播放状态是："<<isPlay;
+    //    qDebug()<<"触发了reset事件→现在播放状态是："<<isPlay;
     logoIconFont.setPixelSize(30);
     ui->btnPlay->setFont(logoIconFont);
     ui->btnPlay->setText(QChar(0xe90d)); //切换成暂停状态，显示播放键
@@ -649,7 +684,7 @@ void PageTwo::drawSpecgram(QImage &image, QList<qint16> &data)
     int numFrame_ = (dataLength_- nfft_ + stepWidth_) / stepWidth_;
     //    int imageHeight = 1000;
     int imageWeight = numFrame_;
-//    qDebug() <<"帧数："<< numFrame_;
+    //    qDebug() <<"帧数："<< numFrame_;
 
     image = QImage(imageWeight, imageHeight, QImage::Format_ARGB32);
     image.fill(QColor("#EF80A2"));
@@ -679,7 +714,7 @@ void PageTwo::drawSpecgram(QImage &image, QList<qint16> &data)
         }
 
     }
-//    qDebug() << "MAX:" << testMax << "，    MIN:" <<testMin;
+    //    qDebug() << "MAX:" << testMax << "，    MIN:" <<testMin;
 }
 
 void RGB_to_HSL(double &R, double &G, double &B)
@@ -758,19 +793,13 @@ void PageTwo::myColorMap(int &value, QRgb &rgb)
     QColor color;
     color.setHsl(H,S,L);
     rgb = color.rgb();
-    //    rgb = testColor.rgb();
-    //    rgb = qRgb(red, green, blue);
-
-    //    qDebug()<<"R："<<red;
-    //    qDebug()<<"G："<<green;
-    //    qDebug()<<"B："<<blue;
 }
 
 void PageTwo::showDBS(QSqlDatabase db, const QString categorySub)
 {
     model = new QSqlQueryModel(this);
     model->setQuery(QString("SELECT date, info, isNormal, duration, fs, memo, url FROM form "
-                    "WHERE categorySub=='%1'").arg(categorySub), db);
+                            "WHERE categorySub=='%1'").arg(categorySub), db);
     model->setHeaderData(0, Qt::Horizontal, "日期");
     model->setHeaderData(1, Qt::Horizontal, "文件描述");
     model->setHeaderData(2, Qt::Horizontal, "类型");
@@ -842,6 +871,7 @@ void PageTwo::showDBS(QSqlDatabase db, const QString categorySub)
     connect(view->selectionModel(), &QItemSelectionModel::currentRowChanged, this, [=](QModelIndex currentIndex, QModelIndex prevIndex){
         if (currentIndex!=prevIndex)
         {
+            currentViewRowIndex = currentIndex.row();
             auto url = model->data(model->index(currentIndex.row(), 6)).toString();
             /*--------重画时域波形--------*/
             QList<qint16> rawdata;

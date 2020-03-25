@@ -6,6 +6,8 @@ MainWindow::MainWindow(QWidget *parent) :
     ui(new Ui::MainWindow)
 {
     ui->setupUi(this);
+    setContentsMargins(1,1,1,1); //四周1px的边框
+
     this->setWindowFlag(Qt::FramelessWindowHint);
     ui->center->setStyleSheet("#center{background-color: white;}");
 
@@ -105,6 +107,7 @@ MainWindow::MainWindow(QWidget *parent) :
     nav->addItem({"自然界动物", "羊", "鸟", "狗", "鲸鱼"});
     nav->addItem({"人", "生病", "年龄", "情绪", "行为"});
     nav->addItem({"自然环境", "风", "雷电", "下雨"});
+    categoryPriTextList = nav->fatherItems;
 
     logoList["风机叶片"] = 0xe908;
     logoList["变桨系统"] = 0xe901;
@@ -206,7 +209,7 @@ MainWindow::MainWindow(QWidget *parent) :
     PageHome *homeClimate = new PageHome;
     addCategoryPri(homeClimate, {"风", "雷电", "下雨"});
 
-
+    /*----------------------------*/
 
     /*新建【风机叶片】页面*/
     bladePage = new PageTwo;
@@ -321,124 +324,17 @@ MainWindow::MainWindow(QWidget *parent) :
     /*------切换菜单栏--------*/
     connect(nav, &NavigationBar::currentItemChanged, this, [=](QString &item){
         qDebug() << item;
-        if (item=="风力发电") {
-            switchCategoryPri(homeWT);
+        //检查是不是一级标题
+        for (int i=0; i<categoryPriTextList.size(); i++) {
+            if (item==categoryPriTextList[i]){
+                switchCategoryPri(categoryPriList[i]);
+            }
         }
-        else if (item=="军事领域") {
-            homeWT->hide();
-            switchCategoryPri(homeArmy);
-        }
-        else if (item=="工业加工") {
-            homeWT->hide();
-            switchCategoryPri(homeIndu);
-        }
-        else if (item=="交通运输") {
-            homeWT->hide();
-            switchCategoryPri(homeTransport);
-        }
-        else if (item=="自然界动物") {
-            homeWT->hide();
-            switchCategoryPri(homeAnimals);
-        }
-        else if (item=="人") {
-            homeWT->hide();
-            switchCategoryPri(homeHuman);
-        }
-        else if (item=="自然环境") {
-            homeWT->hide();
-            switchCategoryPri(homeClimate);
-        }
-        else if (item=="风机叶片") {
-            homeWT->hide();
-            switchCategorySub(bladePage);
-        }
-        else if (item=="变桨系统") {
-            homeWT->hide();
-            switchCategorySub(varPitchPage);
-        }
-        else if (item=="偏航系统") {
-            homeWT->hide();
-            switchCategorySub(yawSystemPage);
-        }
-        else if (item=="主齿轮箱") {
-            homeWT->hide();
-            switchCategorySub(gearPage);
-        }
-        else if (item=="直升机旋翼") {
-            homeWT->hide();
-            switchCategorySub(helicoperPage);
-        }
-        else if (item=="潜艇螺旋桨") {
-            homeWT->hide();
-            switchCategorySub(submarinePage);
-        }
-        else if (item=="UUV") {
-            homeWT->hide();
-            switchCategorySub(UUVPage);
-        }
-        else if (item=="金刚石顶锤") {
-            homeWT->hide();
-            switchCategorySub(hammerPage);
-        }
-        else if (item=="机床") {
-            homeWT->hide();
-            switchCategorySub(toolPage);
-        }
-        else if (item=="火车滚动轴承") {
-            homeWT->hide();
-            switchCategorySub(bearingPage);
-        }
-        else if (item=="高电受电弓") {
-            homeWT->hide();
-            switchCategorySub(highVoltagePage);
-        }
-        else if (item=="火车通过") {
-            homeWT->hide();
-            switchCategorySub(trainPassPage);
-        }
-        else if (item=="羊") {
-            homeWT->hide();
-            switchCategorySub(sheepPage);
-        }
-        else if (item=="鸟") {
-            homeWT->hide();
-            switchCategorySub(birdPage);
-        }
-        else if (item=="狗") {
-            homeWT->hide();
-            switchCategorySub(dogPage);
-        }
-        else if (item=="鲸鱼") {
-            homeWT->hide();
-            switchCategorySub(whalePage);
-        }
-        else if (item=="生病") {
-            homeWT->hide();
-            switchCategorySub(illPage);
-        }
-        else if (item=="年龄") {
-            homeWT->hide();
-            switchCategorySub(agePage);
-        }
-        else if (item=="情绪") {
-            homeWT->hide();
-            switchCategorySub(emotionPage);
-        }
-        else if (item=="行为") {
-            homeWT->hide();
-            switchCategorySub(actionPage);
-        }
-        else if (item=="风") {
-            homeWT->hide();
-            switchCategorySub(windPage);
-        }
-        else if (item=="雷电") {
-            homeWT->hide();
-            switchCategorySub(lightningPage);
-        }
-        else if (item=="下雨") {
-            homeWT->hide();
-            switchCategorySub(rainPage);
+        //检查是不是二级标题
+        for (int i=0; i<categorySubTextList.size(); i++) {
+            if (item==categorySubTextList[i]) {
+                switchCategorySub(categorySubList[i]);
+            }
         }
 
     });
@@ -536,6 +432,7 @@ void MainWindow::addCategorySub(PageTwo *page, const QString name, const QString
     ui->centerRightLayout->setSpacing(0);
     page->hide();
     categorySubList.append(page);
+    categorySubTextList<<name;
 }
 
 void MainWindow::addCategoryPri(PageHome *page,

@@ -61,7 +61,7 @@
            <rect>
             <x>0</x>
             <y>0</y>
-            <width>1092</width>
+            <width>1101</width>
             <height>611</height>
            </rect>
           </property>
@@ -105,7 +105,7 @@
       <number>0</number>
      </property>
      <property name="leftMargin">
-      <number>10</number>
+      <number>0</number>
      </property>
      <property name="rightMargin">
       <number>30</number>
