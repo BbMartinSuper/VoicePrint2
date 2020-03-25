@@ -136,6 +136,12 @@ PageTwo::PageTwo(QWidget *parent) :
 
     ui->cardList->setTitle("音频列表");
     ui->cardList->setMiniSize(540-5, 290-25);
+    ui->refreshButton->setFixedSize(30,30);
+    connect(ui->refreshButton, &QPushButton::clicked, view, [=]{
+
+    }
+    );
+
 
     /******---------------------------播放器-------------------------------*****/
 
@@ -248,7 +254,6 @@ PageTwo::PageTwo(QWidget *parent) :
                                                   view->model()->index(currentViewRowIndex+1, 5, QModelIndex())),
                                    QItemSelectionModel::Select); // 选中下一行（效果）
             view->selectionModel()->setCurrentIndex(model->index(currentViewRowIndex+1, 0), QItemSelectionModel::Select);// 选中下一行（内容：可以触发选中信号）
-            qDebug()<<QString("按下一首按键之后播放：%1").arg(URL);
         }
     });
 
@@ -266,7 +271,6 @@ PageTwo::PageTwo(QWidget *parent) :
                                                   view->model()->index(currentViewRowIndex-1, 5, QModelIndex())),
                                    QItemSelectionModel::Select);
             view->selectionModel()->setCurrentIndex(model->index(currentViewRowIndex-1, 0), QItemSelectionModel::Select);
-            qDebug()<<QString("按上一首按键之后播放：%1").arg(URL);
         }
     });
 
