@@ -29,6 +29,7 @@ class PageHome : public QWidget
 public:
     explicit PageHome(QWidget *parent = nullptr);
     void countBox(QString title);
+    void updateDatabase();
     QMap<QString, QChar> logoList;
     QSqlQuery query;
     QString imageURL;
@@ -45,8 +46,10 @@ private:
     QList<QWidget*> widgetList;
     QList<QString> circleList;
     QList<QString> colorList;
+    QList<QString> titleList;
+    QList<SampleCount*> countList;
     QWidget *card1, *card2, *card3, *card4, *card5, *card6, *card7, *card8;
-
+    SampleCount *count1, *count2, *count3, *count4, *count5, *count6, *count7, *count8;
     int count=0;
 
 };

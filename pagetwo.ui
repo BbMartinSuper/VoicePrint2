@@ -68,13 +68,13 @@
          <widget class="CardTag" name="cardList" native="true">
           <layout class="QVBoxLayout" name="cardListLayout">
            <property name="spacing">
-            <number>20</number>
+            <number>8</number>
            </property>
            <property name="leftMargin">
             <number>25</number>
            </property>
            <property name="topMargin">
-            <number>20</number>
+            <number>28</number>
            </property>
            <property name="rightMargin">
             <number>25</number>
@@ -83,7 +83,13 @@
             <number>20</number>
            </property>
            <item>
-            <widget class="QPushButton" name="refreshButton">
+            <widget class="QPushButton" name="updateButton">
+             <property name="cursor">
+              <cursorShape>PointingHandCursor</cursorShape>
+             </property>
+             <property name="toolTip">
+              <string>刷新播放列表</string>
+             </property>
              <property name="layoutDirection">
               <enum>Qt::RightToLeft</enum>
              </property>
@@ -343,6 +349,9 @@
              <property name="cursor">
               <cursorShape>PointingHandCursor</cursorShape>
              </property>
+             <property name="toolTip">
+              <string>前一首</string>
+             </property>
              <property name="text">
               <string>前一首</string>
              </property>
@@ -352,6 +361,9 @@
             <widget class="QPushButton" name="btnPlay">
              <property name="cursor">
               <cursorShape>PointingHandCursor</cursorShape>
+             </property>
+             <property name="toolTip">
+              <string>播放</string>
              </property>
              <property name="text">
               <string>播放键</string>
@@ -365,6 +377,9 @@
             <widget class="QPushButton" name="btnNext">
              <property name="cursor">
               <cursorShape>PointingHandCursor</cursorShape>
+             </property>
+             <property name="toolTip">
+              <string>下一首</string>
              </property>
              <property name="text">
               <string>后一首</string>

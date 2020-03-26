@@ -33,6 +33,7 @@
 #include <QItemSelectionModel>
 #include <QModelIndex>
 
+
 QT_CHARTS_USE_NAMESPACE
 
 namespace Ui {
@@ -48,6 +49,8 @@ public:
     void showDBS(QSqlDatabase db, const QString categorySub);
     void showPixmap(const QString str);
     void resetPlayer();
+    void updateDatabase();
+    QString databasePath;
     ~PageTwo();
 
 protected:
@@ -73,6 +76,8 @@ private:
     QLineSeries *series;
     QChartView *chartView;
     QMediaPlayer *mplayer;
+    QSqlDatabase m_db;
+    QString titleName;
 
 
     int timeFreAxisXScale=0;
@@ -96,9 +101,12 @@ private:
     void myfft(QList<double> &data, QList<double> &fft);
     void drawSpecgram(QImage &image, QList<qint16> &data);
     void myColorMap(int &value, QRgb &rgb);
+    void getFileName(QString path);
 
 signals:
     void dropfile(QString filename);
+    void clickedRefreshButton();
+
 
 };
 

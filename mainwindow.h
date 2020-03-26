@@ -47,6 +47,7 @@ private:
     PageTwo *bladePage;
     NavigationBar *nav;
     sql tempSql;
+    QString path;
     QList<PageTwo*> categorySubList;
     QList<QString> categorySubTextList;
     QList<PageHome*> categoryPriList;

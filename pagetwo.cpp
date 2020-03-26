@@ -136,11 +136,22 @@ PageTwo::PageTwo(QWidget *parent) :
 
     ui->cardList->setTitle("音频列表");
     ui->cardList->setMiniSize(540-5, 290-25);
-    ui->refreshButton->setFixedSize(30,30);
-    connect(ui->refreshButton, &QPushButton::clicked, view, [=]{
-
-    }
-    );
+    ui->updateButton->setFixedSize(30,30);
+    /*刷新当前页面的播放列表，并发出信号让其他页面一起刷新*/
+    connect(ui->updateButton, &QPushButton::clicked, this, [=]{
+        updateDatabase();
+        emit clickedRefreshButton();
+    });
+    ui->updateButton->setFont(QFont(logoFontName, 12));
+    ui->updateButton->setText(QChar(0xe92c));
+    ui->updateButton->setStyleSheet("#updateButton{"
+                                    "background: transparent;"
+                                    "color: #4ea0ea;"
+                                    "border: 0, solid;"
+                                    "}"
+                                    "#updateButton:hover{"
+                                    "color: #eb4f50;"
+                                    "}");
 
 
     /******---------------------------播放器-------------------------------*****/
@@ -439,7 +450,7 @@ bool PageTwo::eventFilter(QObject *watched, QEvent *event)
     }
     /*========================画滚动条======================*/
     if(watched==timeScroll && event->type()==QEvent::Paint)
-    {
+    {// 时频图的滚动条
         QPainter scroll(timeScroll);
         scroll.setPen(Qt::NoPen);
         scroll.setBrush(QColor("#FFFFFF"));
@@ -448,12 +459,12 @@ bool PageTwo::eventFilter(QObject *watched, QEvent *event)
 
     }
     if(watched==timeScroll2 && event->type()==QEvent::Paint)
-    {
+    {// 波形图的滚动条
         QPainter scroll(timeScroll2);
         scroll.setPen(Qt::NoPen);
         scroll.setBrush(QColor("#000000"));
         double x = musicPercent * timeScroll2->width()*0.85-2;
-        scroll.drawRect(x+50, 28, 2, timeScroll->height()-10);
+        scroll.drawRect(x+50, 28, 2, timeScroll2->height()-68);
     }
     return  QWidget::eventFilter(watched, event);
 }
@@ -801,6 +812,9 @@ void PageTwo::myColorMap(int &value, QRgb &rgb)
 
 void PageTwo::showDBS(QSqlDatabase db, const QString categorySub)
 {
+//    extern QSqlDatabase &m_db;
+    m_db = db;
+    titleName = categorySub;
     model = new QSqlQueryModel(this);
     model->setQuery(QString("SELECT date, info, isNormal, duration, fs, memo, url FROM form "
                             "WHERE categorySub=='%1'").arg(categorySub), db);
@@ -928,3 +942,94 @@ void PageTwo::showPixmap(QString str)
     picture->setPixmap(QPixmap(str));
 }
 
+void PageTwo::getFileName(QString path)
+{
+    /*-----------------遍历文件夹---------------*/
+    QDir dir(path);
+    QStringList nameFilters;
+    dir.setFilter(QDir::Dirs|QDir::Files); // 保留目录和文件
+    dir.setSorting(QDir::DirsFirst); //先显示目录
+    QFileInfoList list = dir.entryInfoList(); //获取文件信息列表
+
+
+//    QSqlDatabase tempDb = QSqlDatabase::addDatabase("temp");
+    QSqlQuery query(m_db);
+
+    for (int i=0; i!=list.size(); i++)
+    {
+        QFileInfo fileInfo = list.at(i);
+        if(fileInfo.fileName()=="."|fileInfo.fileName()=="..") continue;
+        if(fileInfo.isDir())
+        {
+            getFileName(fileInfo.filePath());
+        }
+        else
+        {
+            if (fileInfo.suffix()!="wav") continue; // 不是wav文件就不理他！
+
+            /*------记下字段信息-----*/
+            QString _validInfo = fileInfo.absoluteFilePath().section('/', -3, -1);
+            QString _categoryPri = _validInfo.section('/', 0, 0);
+            QString _categorySub = _validInfo.section('/', 1, 1);
+            QString _filename = _validInfo.section('/', -1, -1).section('.', 0, 0);
+            QString _date = _filename.section('_', 0, 0);
+            QString _info = _filename.section('_', 1, 1);
+            QString _isNormal = _filename.section('_', 2, 2);
+            int _duration = _filename.section('_', 3, 3).toInt();
+            int _fs = _filename.section('_', 4, 4).toInt();
+            QString _memo = _filename.section('_', 5, 5);
+            QString _url = fileInfo.absoluteFilePath();
+
+            /*-------写进数据库-------*/
+            query.exec(QString("INSERT INTO form(categoryPri, categorySub, date, info, isNormal, duration, fs, memo, url)"
+                       "VALUES ('%1', '%2', '%3', '%4', '%5', %6, %7, '%8', '%9')")
+                       .arg(_categoryPri)
+                       .arg(_categorySub)
+                       .arg(_date)
+                       .arg(_info)
+                       .arg(_isNormal)
+                       .arg(_duration)
+                       .arg(_fs)
+                       .arg(_memo)
+                       .arg(_url));
+
+            //            qDebug()<<_categoryPri<<" "<<_categorySub<<" "<<_date<<_info<<_isNormal<<_duration<<_fs<<_memo<<_url;
+//            qDebug() << QString("【种类】%1，%2，【日期】%3，【描述】%4，【正常吗】%5，【时长】%6，【采样率】%7，【备注】%8")
+//                        .arg(_categoryPri).arg(_categorySub).arg(_date).arg(_info)
+//                        .arg(_isNormal).arg(_duration).arg(_fs).arg(_memo);
+        }
+    }
+}
+
+
+void PageTwo::updateDatabase()
+{
+    QSqlQuery query = QSqlQuery(m_db);
+    query.exec("DELETE FROM form");//清空文件夹
+
+    QTimer *timer = new QTimer;
+    timer->setSingleShot(true);
+    QString path = "D:\\Code\\QT\\VoicePrint2\\data";
+//    timer->setInterval(1000);
+
+    //遍历文件夹
+    getFileName(path);
+    model->clear();
+    model->setQuery(QString("SELECT date, info, isNormal, duration, fs, memo, url FROM form "
+                            "WHERE categorySub=='%1'").arg(titleName), m_db);
+    model->setHeaderData(0, Qt::Horizontal, "日期");
+    model->setHeaderData(1, Qt::Horizontal, "文件描述");
+    model->setHeaderData(2, Qt::Horizontal, "类型");
+    model->setHeaderData(3, Qt::Horizontal, "时长");
+    model->setHeaderData(4, Qt::Horizontal, "采样率");
+    model->setHeaderData(5, Qt::Horizontal, "备注");
+    while(model->canFetchMore()) model->fetchMore();
+    view->setModel(model);
+    view->setSelectionBehavior(QAbstractItemView::SelectRows);
+    view->hideColumn(6);
+    view->setSortingEnabled(true);
+//    connect(timer, &QTimer::timeout, this, [=]{
+
+//    });
+
+}

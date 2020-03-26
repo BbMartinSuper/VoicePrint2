@@ -117,18 +117,18 @@ MainWindow::MainWindow(QWidget *parent) :
     logoList["潜艇螺旋桨"] = 0xe914;
     logoList["UUV"] = 0xe913;
     logoList["金刚石顶锤"] = 0xe915;
-    logoList["机床"] = 0xe918;
+    logoList["机床"] = 0xe92b;
     logoList["火车滚动轴承"] = 0xe91a;
     logoList["高电受电弓"] = 0xe921;
     logoList["火车通过"] = 0xe910;
     logoList["羊"] = 0xe911;
     logoList["鸟"] = 0xe927;
     logoList["狗"] = 0xe919;
-    logoList["鲸鱼"] = 0xe923;
+    logoList["鲸鱼"] = 0xe92a;
     logoList["生病"] = 0xe912;
     logoList["年龄"] = 0xe91d;
     logoList["情绪"] = 0xe91c;
-    logoList["行为"] = 0xe91b;
+    logoList["行为"] = 0xe928;
     logoList["风"] = 0xe917;
     logoList["雷电"] = 0xe91f;
     logoList["下雨"] = 0xe924;
@@ -169,10 +169,10 @@ MainWindow::MainWindow(QWidget *parent) :
     ui->scrollArea->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
 
 
-    /*-----------载入数据库----------*/
-    //    sql tempSql;
-    QString path = "D:/Code/QT/VoicePrint2/data";
+    /*-------------------------------载入数据库-----------------------------*/
+    path = "D:/Code/QT/VoicePrint2/data";
     tempSql.getFileName(path);
+
     /*---------------------------实现导航栏切换功能------------------------------*/
 
     ui->center->setMinimumSize(1366, 648);
@@ -320,8 +320,22 @@ MainWindow::MainWindow(QWidget *parent) :
     PageTwo *rainPage = new PageTwo;
     addCategorySub(rainPage, "下雨", "");
 
+    /*---------------------------数据库刷新事件-------------------------*/
+    for (int i=0; i<categorySubList.size(); i++) {
+        for (int j=0; j<categorySubList.size(); j++) {
+            if (i==j) continue;
+            connect(categorySubList[i], &PageTwo::clickedRefreshButton, categorySubList[j], [=]{
+                categorySubList[j]->updateDatabase();
+            });
+        }
+        for (int j=0; j<categoryPriList.size(); j++) {
+            connect(categorySubList[i], &PageTwo::clickedRefreshButton, categoryPriList[j], [=]{
+                categoryPriList[j]->updateDatabase();
+            });
+        }
+    }
 
-    /*------切换菜单栏--------*/
+    /*----------------------------切换菜单栏--------------------------*/
     connect(nav, &NavigationBar::currentItemChanged, this, [=](QString &item){
         qDebug() << item;
         //检查是不是一级标题
@@ -425,6 +439,7 @@ void MainWindow::onClicked()
 
 void MainWindow::addCategorySub(PageTwo *page, const QString name, const QString imageURL)
 {
+    page->databasePath = path;
     page->showDBS(tempSql.tempDb, name);
     page->showPixmap(imageURL);
     page->setSizePolicy(QSizePolicy::Expanding,QSizePolicy::Expanding);

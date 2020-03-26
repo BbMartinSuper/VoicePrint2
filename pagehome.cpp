@@ -20,9 +20,21 @@ PageHome::PageHome(QWidget *parent) :
     card6 = new QWidget;
     card7 = new QWidget;
     card8 = new QWidget;
-
     widgetList << card1 << card2 << card3 << card4 <<
                   card5 << card6 << card7 << card8;
+
+    count1 = new SampleCount;
+    count2 = new SampleCount;
+    count3 = new SampleCount;
+    count4 = new SampleCount;
+    count5 = new SampleCount;
+    count6 = new SampleCount;
+    count7 = new SampleCount;
+    count8 = new SampleCount;
+    countList << count1 << count2 <<count3 << count4 <<
+                 count5 << count6 << count7 << count8;
+
+
     circleList << "D:\\Code\\QT\\VoicePrint2\\image\\icon\\circle_pink.png"
                << "D:\\Code\\QT\\VoicePrint2\\image\\icon\\circle_green.png"
                << "D:\\Code\\QT\\VoicePrint2\\image\\icon\\circle_orange.png"
@@ -84,6 +96,7 @@ PageHome::PageHome(QWidget *parent) :
 
 void PageHome::countBox(QString title="风机叶片")
 {
+    titleList << title;
     /*--------查询数据库---------*/
     query.exec(QString("SELECT isNormal FROM form WHERE categorySub=='%1'").arg(title));
     int cateCount=0, normalCount=0;
@@ -106,11 +119,12 @@ void PageHome::countBox(QString title="风机叶片")
     testWidgetShadow->setBlurRadius(15);
     testWidgetShadow->setOffset(0, 0);
     testWidget->setGraphicsEffect(testWidgetShadow);
-    SampleCount *blade = new SampleCount;
-    blade->setAttribute(circleList[count%4], title, colorList[count%4], cateCount, normalCount, logoList[title]);
+    /*小卡片内容*/
+//    SampleCount *blade = new SampleCount;
+    countList[count]->setAttribute(circleList[count%4], title, colorList[count%4], cateCount, normalCount, logoList[title]);
     cardLayout->addWidget(testWidget, count/2, count%2, 1, 1, Qt::AlignLeft|Qt::AlignTop);  // 设置文字描述框占比
     QHBoxLayout *mini_layout = new QHBoxLayout(testWidget);
-    mini_layout->addWidget(blade, Qt::AlignLeft);
+    mini_layout->addWidget(countList[count], Qt::AlignLeft);
     mini_layout->setMargin(0);
     count++;
 }
@@ -131,4 +145,18 @@ void PageHome::resizeEvent(QResizeEvent *)
 PageHome::~PageHome()
 {
     delete ui;
+}
+
+void PageHome::updateDatabase()
+{
+    for (int i=0; i<count; i++) {
+        QString title = titleList[i];
+        int cateCount=0, normalCount=0;
+        query.exec(QString("SELECT isNormal FROM form WHERE categorySub=='%1'").arg(title));
+        while(query.next()) cateCount++;
+        query.exec(QString("SELECT isNormal FROM form WHERE categorySub=='%1' AND isNormal='正常'").arg(title));
+        while(query.next()) normalCount++;
+        countList[i]->setAttribute(circleList[i%4], title, colorList[i%4], cateCount, normalCount, logoList[title]);
+    }
+
 }
