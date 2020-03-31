@@ -61,7 +61,7 @@ private:
     void resizeEvent(QResizeEvent*);
     void addCategorySub(PageTwo *page, const QString name, const QString imageURL);
     void addCategoryPri(PageHome *page, const QList<QString> subList,
-                        const QString imageURL="../VoicePrint/image/icon/wind_turbine.png");
+                        const QString imageURL="./image/icon/wind_turbine.png");
     void switchCategorySub(PageTwo *page);
     void switchCategoryPri(PageHome *page);
 

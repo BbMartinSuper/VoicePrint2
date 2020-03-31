@@ -55,6 +55,8 @@ FORMS += \
         pagehome.ui \
         pagetwo.ui
 
+RC_ICONS = logo1.ico
+
 LIBS  +=  $$PWD/fftw-3.3.5-dll64/libfftw3-3.lib
 
 # Default rules for deployment.

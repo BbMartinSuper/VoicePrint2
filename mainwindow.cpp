@@ -27,7 +27,7 @@ MainWindow::MainWindow(QWidget *parent) :
     ui->titleBar->setStyleSheet("#titleBar{background-color: #4ea0ea}");  //4ea0ea
 
     /**设置字体**/
-    logoFontId = QFontDatabase::addApplicationFont("../VoicePrint/image/font/fonts/icomoon.ttf");
+    logoFontId = QFontDatabase::addApplicationFont("./image/font/fonts/icomoon.ttf");
     QFont logoFont = QFont(QFontDatabase::applicationFontFamilies(logoFontId).at(0));
     logoFont.setPointSize(15);
 
@@ -89,7 +89,7 @@ MainWindow::MainWindow(QWidget *parent) :
     ui->bottomBar->setStyleSheet("#bottomBar{background-color: #4ea0ea}");
 
     /**设置底框LOGO**/
-    QPixmap labLogo = QPixmap("../VoicePrint/image/icon/lab.png");
+    QPixmap labLogo = QPixmap("./image/icon/lab.png");
     ui->labLogo->setPixmap(labLogo);
     ui->labLogo->setFixedSize(40,40);
     ui->labLogo->setScaledContents(true);
@@ -170,7 +170,7 @@ MainWindow::MainWindow(QWidget *parent) :
 
 
     /*-------------------------------载入数据库-----------------------------*/
-    path = "D:/Code/QT/VoicePrint2/data";
+    path = "./data";
     tempSql.getFileName(path);
 
     /*---------------------------实现导航栏切换功能------------------------------*/
@@ -213,7 +213,7 @@ MainWindow::MainWindow(QWidget *parent) :
 
     /*新建【风机叶片】页面*/
     bladePage = new PageTwo;
-    addCategorySub(bladePage, "风机叶片", "D:\\Code\\QT\\VoicePrint\\image\\icon\\intro_blade.png");
+    addCategorySub(bladePage, "风机叶片", ".\\image\\icon\\intro_blade.png");
 
     /*新建【变桨系统】页面*/
     PageTwo *varPitchPage = new PageTwo;

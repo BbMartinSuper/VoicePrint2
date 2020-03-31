@@ -17,7 +17,7 @@ SampleCount::SampleCount(QWidget *parent) : QWidget(parent)
     numberFont.setBold(true);
     discribeFont.setFamily("微软雅黑");
     discribeFont.setPixelSize(13);
-    logoFontId = QFontDatabase::addApplicationFont("..\\VPsystem\\resource\\font\\icomoon.ttf");
+    logoFontId = QFontDatabase::addApplicationFont(".\\image\\font\\fonts\\icomoon.ttf");
     logoFontName = QFontDatabase::applicationFontFamilies(logoFontId).at(0);
     logoIconFont = QFont(logoFontName);
     logoIconFont.setPointSize(22);
@@ -27,7 +27,7 @@ SampleCount::SampleCount(QWidget *parent) : QWidget(parent)
     allCount = 225;
     normalCount = 200;
     typeColor = "#F88397";
-    logoPath = "../VoicePrint/image/icon/png_blade.png";
+    logoPath = "./image/icon/png_blade.png";
     logoText = 0xe906;
 
 

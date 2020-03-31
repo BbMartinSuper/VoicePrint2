@@ -7,7 +7,7 @@ CardTag::CardTag(QWidget *parent) : QWidget(parent)
 
     /*----------------定义字体-------------------*/
     QFont logoFont;
-    int logoFontId = QFontDatabase::addApplicationFont("../VoicePrint/image/font/fonts/icomoon.ttf");
+    int logoFontId = QFontDatabase::addApplicationFont("./image/font/fonts/icomoon.ttf");
     QString logoFontName = QFontDatabase::applicationFontFamilies(logoFontId).at(0);
     logoFont = QFont(logoFontName);
     logoFont.setPixelSize(22);

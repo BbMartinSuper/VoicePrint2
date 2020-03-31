@@ -13,7 +13,7 @@ NavigationBar::NavigationBar(QWidget *parent) : QWidget(parent)
     /**设置字体**/
     itemFont.setFamily("微软雅黑");
     itemFont.setPixelSize(15);
-    logoFontId = QFontDatabase::addApplicationFont("..\\VPsystem\\resource\\font\\icomoon.ttf");
+    logoFontId = QFontDatabase::addApplicationFont(".\\image\\font\\fonts\\icomoon.ttf");
     logoFontName = QFontDatabase::applicationFontFamilies(logoFontId).at(0);
     logoIconFont = QFont(logoFontName);
     logoIconFont.setPointSize(11);

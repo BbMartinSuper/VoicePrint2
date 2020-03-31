@@ -27,7 +27,7 @@ PageTwo::PageTwo(QWidget *parent) :
     //    ReadWav(voiceUrl, initdata);
 
     /*初始化字体文件*/
-    int logoFontId = QFontDatabase::addApplicationFont("..\\VPsystem\\resource\\font\\icomoon.ttf");
+    int logoFontId = QFontDatabase::addApplicationFont(".\\image\\font\\fonts\\icomoon.ttf");
     QString logoFontName = QFontDatabase::applicationFontFamilies(logoFontId).at(0);
     logoIconFont = QFont(logoFontName);
     logoIconFont.setPixelSize(30);
@@ -670,7 +670,7 @@ void PageTwo::myfft(QList<double> &data, QList<double> &fft)
     fftw_execute(p); /* repeat as needed*/
     //    double maxFFT=DBL_MIN;
     //    double minFFT=DBL_MAX;
-    for(j = 0;j < N; j++)
+    for(j = 0;j < imageHeight; j++)
     {
         double real = out[j][0];
         double img = out[j][1];
@@ -690,16 +690,12 @@ void PageTwo::myfft(QList<double> &data, QList<double> &fft)
 
 void PageTwo::drawSpecgram(QImage &image, QList<qint16> &data)
 {
-    //    image.setPixel(i,100,qRgb(255,255,255));
+   fftdata.clear();
     int dataLength_ = data.size();
-    //    int fs = 44100;
-    //    int nfft_ = 4410;
     int overlap_ = nfft_/2;
     int stepWidth_ = nfft_ - overlap_;
     int numFrame_ = (dataLength_- nfft_ + stepWidth_) / stepWidth_;
-    //    int imageHeight = 1000;
     int imageWeight = numFrame_;
-    //    qDebug() <<"帧数："<< numFrame_;
 
     image = QImage(imageWeight, imageHeight, QImage::Format_ARGB32);
     image.fill(QColor("#EF80A2"));
@@ -713,23 +709,29 @@ void PageTwo::drawSpecgram(QImage &image, QList<qint16> &data)
 
         /*对单独一帧的每个点乘以汉明窗*/
         for (int k=0; k<nfft_; ++k) {
-            dataFrame << data[startIndex+k]*hanmming[i];
+            dataFrame << data[startIndex+k]*hanmming[k];
         }
 
         /*对单独一帧做FFT*/
         QList<double> dataFrameFFT;
         myfft(dataFrame, dataFrameFFT);
+        fftdata<<dataFrameFFT;
+
+    }
+
+    m_maxBound = (int)*std::max_element(std::begin(fftdata), std::end(fftdata));
+    m_minBound = (int)*std::min_element(std::begin(fftdata), std::end(fftdata));
+
+    for (int i=0; i<numFrame_;++i) {
 
         /*将点导入image中*/
         for (int k=0; k<imageHeight; ++k) {
             QRgb color;
-            int value = (int)dataFrameFFT[k];
+            int value = (int)fftdata[i*imageHeight+k];
             myColorMap(value, color);
             image.setPixel(i, imageHeight-k-1, color);  //对每一个点着色
         }
-
     }
-    //    qDebug() << "MAX:" << testMax << "，    MIN:" <<testMin;
 }
 
 void RGB_to_HSL(double &R, double &G, double &B)
@@ -746,64 +748,58 @@ void RGB_to_HSL(double &R, double &G, double &B)
 
 void PageTwo::myColorMap(int &value, QRgb &rgb)
 {
-
-    double m_minBound = -9;
-    double m_maxBound = 68;
     const double vii = (value-m_minBound)/(m_maxBound-m_minBound);
+
+
+    double R1=39, G1=5, B1=38; //  深紫
+    double R2=60, G2=28, B2=163; // 浅紫
+    double R3=255, G3=25, B3=74; // 红1
+    double R4=244, G4=193, B4=39; // 黄
+    double R5=255, G5=255, B5=15;  //接近白
+    RGB_to_HSL(R1, G1, B1);
+    RGB_to_HSL(R2, G2, B2);
+    RGB_to_HSL(R3, G3, B3);
+    RGB_to_HSL(R4, G4, B4);
+    RGB_to_HSL(R5, G5, B5);
+
+    double  c1=0.4, c2=0.55, c4=0.78;
+    double  c3=c2+0.01;
+
+    double H=R1, S=G1, L=B1;
     //    qDebug() << vii;
-    double H1 = 39, S1 = 5, L1 = 38;  // 深紫 输入RGB值，输出HSV值
-    double H2 = 93, S2 = 15, L2 = 96;  // 紫
-    double H3 = 0, S3 = 0, L3 = 0;  //红1
-    double H4 =255, S4 = 0, L4 =0;   //红2
-    double H5 =255, S5 = 222, L5 =70;  // 黄
-    double H6 =253, S6 = 255, L6 =255;  //淡黄
-    RGB_to_HSL(H1, S1, L1);
-    RGB_to_HSL(H2, S2, L2);
-    RGB_to_HSL(H3, S3, L3);
-    RGB_to_HSL(H4, S4, L4);
-    RGB_to_HSL(H5, S5, L5);
-    RGB_to_HSL(H6, S6, L5);
-    double  c1=0.45, c2=0.48, c3=0.75;
-    //    double  c1=0.55, c2=0.78, c3=0.95;
 
-
-    double H=H1, S=S1, L=L1;
-    if (vii>=0 && vii<c1)
+    if (vii<=c1)
     {
-        H = (H1-H2)/(0-c1)*(vii-0) + H1;
-        S = (S1-S2)/(0-c1)*(vii-0) + S1;
-        L = (L1-L2)/(0-c1)*(vii-0) + L1;
+        H = (R2-R1)/(c1-0)*(vii-0) + R1;
+        S = (G2-G1)/(c1-0)*(vii-0) + G1;
+        L = (B2-B1)/(c1-0)*(vii-0) + B1;
     }
-    else if (vii>=c1 && vii<c2)
+    else if (c1<vii && vii<=c2)
     {
-        H = (H2-H3)/(c1-c2)*(vii-c1) + H2;
-        S = (S2-S3)/(c1-c2)*(vii-c1) + S2;
-        L = (L2-L3)/(c1-c2)*(vii-c1) + L2;
+        H = (vii-c1)*(R3-R2)/(c2-c1) + R2;
+        S = (vii-c1)*(G3-G2)/(c2-c1) + G2;
+        L = (vii-c1)*(B3-B2)/(c2-c1) + B2;
     }
-    else if (vii>=c2 && vii<c3)
+    else if (c2<vii && vii<=c3)
     {
-        H = (H4-H5)/(c2-c3)*(vii-c2) + H4;
-        S = (S4-S5)/(c2-c3)*(vii-c2) + S4;
-        L = (L4-L5)/(c2-c3)*(vii-c2) + L4;
+        H = 0;
+        S = 230;
+        L = 140;
     }
-    else if (vii>=c3 && vii<=1)
+    else if (c3<vii && vii<=c4)
     {
-        H = (H5-H6)/(c3-1)*(vii-c3) + H5;
-        S = (S5-S6)/(c3-1)*(vii-c3) + S5;
-        L = (L5-L6)/(c3-1)*(vii-c3) + L5;
+        H = (vii-c3)*(R4-0)/(c4-c3) + 0;
+        S = (vii-c3)*(G4-230)/(c4-c3) + 230;
+        L = (vii-c3)*(B4-140)/(c4-c3) + 140;
     }
-    //    if (H>255) qDebug() <<"H："<< H;
-    //    if (S>255) qDebug() <<"S："<< S;
-    //    if (L>255) qDebug() <<"L："<< L;
 
+    else if (c4<vii && vii<=1)
+    {
+        H = (vii-c4)*(R5-R4)/(1-c4) +R4;
+        S = (vii-c4)*(G5-G4)/(1-c4) +G4;
+        L = (vii-c4)*(B5-B4)/(1-c4) +B4;
+    }
 
-
-    //    QColor testColor;
-    //    testColor.setRgb(39,5,38);
-    //    qDebug() << testColor.hue();
-    //    qDebug() << testColor.saturation();
-    //    qDebug() << testColor.lightness();
-    //    testColor.setHsv(testColor.hsvHue(),testColor.saturation(),testColor.value());
 
     QColor color;
     color.setHsl(H,S,L);
@@ -812,7 +808,7 @@ void PageTwo::myColorMap(int &value, QRgb &rgb)
 
 void PageTwo::showDBS(QSqlDatabase db, const QString categorySub)
 {
-//    extern QSqlDatabase &m_db;
+    //    extern QSqlDatabase &m_db;
     m_db = db;
     titleName = categorySub;
     model = new QSqlQueryModel(this);
@@ -894,6 +890,7 @@ void PageTwo::showDBS(QSqlDatabase db, const QString categorySub)
             /*--------重画时域波形--------*/
             QList<qint16> rawdata;
             ReadWav(url, rawdata);
+
             chart->removeSeries(series);
             series->clear();
             for (int i=0; i<rawdata.size(); i++)
@@ -952,7 +949,6 @@ void PageTwo::getFileName(QString path)
     QFileInfoList list = dir.entryInfoList(); //获取文件信息列表
 
 
-//    QSqlDatabase tempDb = QSqlDatabase::addDatabase("temp");
     QSqlQuery query(m_db);
 
     for (int i=0; i!=list.size(); i++)
@@ -982,7 +978,7 @@ void PageTwo::getFileName(QString path)
 
             /*-------写进数据库-------*/
             query.exec(QString("INSERT INTO form(categoryPri, categorySub, date, info, isNormal, duration, fs, memo, url)"
-                       "VALUES ('%1', '%2', '%3', '%4', '%5', %6, %7, '%8', '%9')")
+                               "VALUES ('%1', '%2', '%3', '%4', '%5', %6, %7, '%8', '%9')")
                        .arg(_categoryPri)
                        .arg(_categorySub)
                        .arg(_date)
@@ -992,11 +988,9 @@ void PageTwo::getFileName(QString path)
                        .arg(_fs)
                        .arg(_memo)
                        .arg(_url));
-
-            //            qDebug()<<_categoryPri<<" "<<_categorySub<<" "<<_date<<_info<<_isNormal<<_duration<<_fs<<_memo<<_url;
-//            qDebug() << QString("【种类】%1，%2，【日期】%3，【描述】%4，【正常吗】%5，【时长】%6，【采样率】%7，【备注】%8")
-//                        .arg(_categoryPri).arg(_categorySub).arg(_date).arg(_info)
-//                        .arg(_isNormal).arg(_duration).arg(_fs).arg(_memo);
+            //            qDebug() << QString("【种类】%1，%2，【日期】%3，【描述】%4，【正常吗】%5，【时长】%6，【采样率】%7，【备注】%8")
+            //                        .arg(_categoryPri).arg(_categorySub).arg(_date).arg(_info)
+            //                        .arg(_isNormal).arg(_duration).arg(_fs).arg(_memo);
         }
     }
 }
@@ -1009,9 +1003,7 @@ void PageTwo::updateDatabase()
 
     QTimer *timer = new QTimer;
     timer->setSingleShot(true);
-    QString path = "D:\\Code\\QT\\VoicePrint2\\data";
-//    timer->setInterval(1000);
-
+    QString path = ".\\data";
     //遍历文件夹
     getFileName(path);
     model->clear();
@@ -1028,8 +1020,5 @@ void PageTwo::updateDatabase()
     view->setSelectionBehavior(QAbstractItemView::SelectRows);
     view->hideColumn(6);
     view->setSortingEnabled(true);
-//    connect(timer, &QTimer::timeout, this, [=]{
-
-//    });
 
 }

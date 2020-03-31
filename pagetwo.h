@@ -84,6 +84,9 @@ private:
     int fs = 44100;
     int nfft_ = 4410;
     int imageHeight = 1100;
+    double m_minBound;
+    double m_maxBound;
+    QList<double>fftdata;
     int currentViewRowIndex;
     double musicPercent;
 

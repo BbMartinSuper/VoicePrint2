@@ -35,10 +35,10 @@ PageHome::PageHome(QWidget *parent) :
                  count5 << count6 << count7 << count8;
 
 
-    circleList << "D:\\Code\\QT\\VoicePrint2\\image\\icon\\circle_pink.png"
-               << "D:\\Code\\QT\\VoicePrint2\\image\\icon\\circle_green.png"
-               << "D:\\Code\\QT\\VoicePrint2\\image\\icon\\circle_orange.png"
-               << "D:\\Code\\QT\\VoicePrint2\\image\\icon\\circle_blue.png";
+    circleList << ".\\image\\icon\\circle_pink.png"
+               << ".\\image\\icon\\circle_green.png"
+               << ".\\image\\icon\\circle_orange.png"
+               << ".\\image\\icon\\circle_blue.png";
     colorList << "#f88397" << "#31cdcc" << "#fda15e" << "829de0";
 
 
@@ -87,7 +87,7 @@ PageHome::PageHome(QWidget *parent) :
     cardLayout->setVerticalSpacing(30);
 
     /*-------------设置图片--------------*/
-    imageURL = "../VoicePrint/image/icon/wind_turbine.png";
+    imageURL = "./image/icon/wind_turbine.png";
     ui->pic->setPixmap(QPixmap(imageURL));
     ui->pic->setScaledContents(true);
     ui->pic->setMinimumSize(350, 620);
