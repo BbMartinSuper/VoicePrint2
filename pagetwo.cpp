@@ -27,8 +27,10 @@ PageTwo::PageTwo(QWidget *parent) :
     //    ReadWav(voiceUrl, initdata);
 
     /*初始化字体文件*/
-    int logoFontId = QFontDatabase::addApplicationFont(".\\image\\font\\fonts\\icomoon.ttf");
-    QString logoFontName = QFontDatabase::applicationFontFamilies(logoFontId).at(0);
+//    int logoFontId = QFontDatabase::addApplicationFont(".\\image\\font\\fonts\\icomoon.ttf");
+//    QString logoFontName = QFontDatabase::applicationFontFamilies(logoFontId).at(0);
+
+    QString logoFontName = "logoFont";
     logoIconFont = QFont(logoFontName);
     logoIconFont.setPixelSize(30);
 
@@ -1019,6 +1021,5 @@ void PageTwo::updateDatabase()
     view->setModel(model);
     view->setSelectionBehavior(QAbstractItemView::SelectRows);
     view->hideColumn(6);
-    view->setSortingEnabled(true);
 
 }

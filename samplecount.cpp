@@ -17,8 +17,9 @@ SampleCount::SampleCount(QWidget *parent) : QWidget(parent)
     numberFont.setBold(true);
     discribeFont.setFamily("微软雅黑");
     discribeFont.setPixelSize(13);
-    logoFontId = QFontDatabase::addApplicationFont(".\\image\\font\\fonts\\icomoon.ttf");
-    logoFontName = QFontDatabase::applicationFontFamilies(logoFontId).at(0);
+//    logoFontId = QFontDatabase::addApplicationFont(".\\image\\font\\fonts\\icomoon.ttf");
+//    logoFontName = QFontDatabase::applicationFontFamilies(logoFontId).at(0);
+    logoFontName = "logoFont";
     logoIconFont = QFont(logoFontName);
     logoIconFont.setPointSize(22);
 
@@ -58,16 +59,16 @@ void SampleCount::paintEvent(QPaintEvent *) {
     logoIconFont.setPointSize(21*marginLeft/363);
     painter.setFont(logoIconFont);
     painter.setPen(QColor("#FFFFFF"));
-    painter.drawText(QRectF(35.7*marginLeft/363, 35*marginTop/130, 68*marginTop/130, 68*marginTop/130), QChar(logoText));
+    painter.drawText(QRect(20*marginLeft/363, 20*marginTop/130, 68*marginTop/130, 68*marginTop/130), Qt::AlignCenter, QChar(logoText));
     /*画标题*/
     painter.setPen(QColor("#212121"));
     titleFont.setPixelSize(16*marginTop/130);
     painter.setFont(titleFont);
-    painter.drawText(QRect(110*marginLeft/363, 21*marginTop/130, 150, 30), Qt::AlignLeft, titleText);
+    painter.drawText(QRect(110*marginLeft/363, 21*marginTop/130, 150, 50), Qt::AlignLeft, titleText);
     /*画数量*/
     numberFont.setPixelSize(36*marginTop/130);
     painter.setFont(numberFont);
-    painter.drawText(QRect(110*marginLeft/363, 39*marginTop/130, 100, 57), Qt::AlignLeft, QString::number(allCount));
+    painter.drawText(QRect(110*marginLeft/363, 39*marginTop/130, 100, 100), Qt::AlignLeft, QString::number(allCount));
     /*画百分比条-彩色*/
     painter.setPen(Qt::NoPen);
     painter.setBrush(QColor(typeColor));

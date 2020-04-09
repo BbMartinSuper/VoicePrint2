@@ -27,15 +27,18 @@ MainWindow::MainWindow(QWidget *parent) :
     ui->titleBar->setStyleSheet("#titleBar{background-color: #4ea0ea}");  //4ea0ea
 
     /**设置字体**/
-    logoFontId = QFontDatabase::addApplicationFont("./image/font/fonts/icomoon.ttf");
-    QFont logoFont = QFont(QFontDatabase::applicationFontFamilies(logoFontId).at(0));
+//    logoFontId = QFontDatabase::addApplicationFont("./image/font/fonts/icomoon.ttf");
+//    QFont logoFont = QFont(QFontDatabase::applicationFontFamilies(logoFontId).at(0));
+
+    QString logoFontName = "logoFont";
+    QFont logoFont = QFont(logoFontName);
     logoFont.setPointSize(15);
 
     /**设置标题LOGO**/
-    ui->titleLogo->setText(QChar(0xe904));
-    ui->titleLogo->setFont(logoFont);
-    ui->titleLogo->setFixedSize(30,30);
-    ui->titleLogo->setStyleSheet("color: white");
+    QPixmap titleLogo = QPixmap("./image/icon/logo.png");
+    ui->titleLogo->setPixmap(titleLogo);
+    ui->titleLogo->setFixedSize(35,35);
+    ui->titleLogo->setScaledContents(true);
 
     /**设置标题字体**/
     ui->titleText->setStyleSheet("color: white");
@@ -91,7 +94,7 @@ MainWindow::MainWindow(QWidget *parent) :
     /**设置底框LOGO**/
     QPixmap labLogo = QPixmap("./image/icon/lab.png");
     ui->labLogo->setPixmap(labLogo);
-    ui->labLogo->setFixedSize(40,40);
+    ui->labLogo->setFixedSize(35,35);
     ui->labLogo->setScaledContents(true);
 
     /**设置字体颜色**/

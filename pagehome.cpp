@@ -39,7 +39,7 @@ PageHome::PageHome(QWidget *parent) :
                << ".\\image\\icon\\circle_green.png"
                << ".\\image\\icon\\circle_orange.png"
                << ".\\image\\icon\\circle_blue.png";
-    colorList << "#f88397" << "#31cdcc" << "#fda15e" << "829de0";
+    colorList << "#f88397" << "#31cdcc" << "#fda15e" << "#829de0";
 
 
 
